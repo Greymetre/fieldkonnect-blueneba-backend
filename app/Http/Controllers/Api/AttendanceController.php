@@ -125,7 +125,7 @@ class AttendanceController extends Controller
                 ]);
             }
             // $request['punchin_address'] = getLatLongToAddress($request['punchin_latitude'],$request['punchin_longitude']);
-            $request['punchin_address'] = getLatLongToAddress($request['punchin_longitude'], $request['punchin_latitude']);
+            $request['punchin_address'] = getLatLongToAddress($request['punchin_latitude'], $request['punchin_longitude']);
             // dd($request['punchin_address']);
             //$request['punchin_address'] = '';
             if ($punchin = $this->attendances->updateOrCreate([
@@ -139,8 +139,8 @@ class AttendanceController extends Controller
                 'punchin_time' => getcurentTime(),
                 // 'punchin_longitude' => !empty($request['punchin_longitude']) ? $request['punchin_longitude'] :'',
                 // 'punchin_latitude' => !empty($request['punchin_latitude']) ? $request['punchin_latitude'] :'',
-                'punchin_longitude' => !empty($request['punchin_latitude']) ? $request['punchin_latitude'] : '',
-                'punchin_latitude' => !empty($request['punchin_longitude']) ? $request['punchin_longitude'] : '',
+                'punchin_longitude' => !empty($request['punchin_longitude']) ? $request['punchin_longitude'] : '',
+                'punchin_latitude' => !empty($request['punchin_latitude']) ? $request['punchin_latitude'] : '',
                 'punchin_address' => !empty($request['punchin_address']) ? $request['punchin_address'] : '',
                 'punchin_image' => !empty($request['punchin_image']) ? $request['punchin_image'] : '',
                 'punchin_summary' => !empty($request['punchin_summary']) ? $request['punchin_summary'] : '',
