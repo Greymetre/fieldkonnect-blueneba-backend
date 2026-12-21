@@ -1,292 +1,882 @@
 <x-app-layout>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+
 <style>
-    .hd-wrap { --hd-primary:#3b4a8f; --hd-ink:#1f2a44; --hd-muted:#6b7590; --hd-card:#fff; --hd-line:#e7eaf3;
-        font-family: inherit; color: var(--hd-ink); padding: 6px 4px 30px; }
-    .hd-hero { position: relative; overflow: hidden; border-radius: 18px; padding: 26px 30px; color: #fff;
-        background: linear-gradient(120deg, #2d3a78, #3b4a8f 45%, #4f7fd9); box-shadow: 0 10px 30px rgba(59,74,143,.25); }
-    .hd-hero h2 { margin: 0; font-weight: 700; font-size: 26px; color: #fff; }
-    .hd-hero p { margin: 6px 0 0; opacity: .85; font-size: 14px; }
-    .hd-hero .hd-date { position: absolute; right: 30px; top: 50%; transform: translateY(-50%); text-align: right; }
-    .hd-hero .hd-date b { display: block; font-size: 28px; line-height: 1; }
-    .hd-bubble { position: absolute; border-radius: 50%; background: rgba(255,255,255,.08); animation: hdFloat 9s ease-in-out infinite; }
-    .hd-bubble.b1 { width: 180px; height: 180px; right: 18%; top: -70px; }
-    .hd-bubble.b2 { width: 110px; height: 110px; right: 32%; bottom: -50px; animation-delay: -3s; }
-    .hd-bubble.b3 { width: 60px; height: 60px; right: 8%; bottom: 10px; animation-delay: -6s; }
-    @keyframes hdFloat { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-14px) } }
+    .bn-dash {
+        --brand: #2563eb; --ink: #0b1324; --ease: cubic-bezier(.22,.8,.25,1);
+        --surface: #fff; --surface2: #f8fafc; --surface3: #f1f5f9; --border: #e6eaf2; --border2: #cbd5e1;
+        --txt1: #0f172a; --txt2: #475569; --txt3: #94a3b8;
+        --shadow: 0 1px 2px rgba(11,19,36,.04), 0 4px 14px -6px rgba(11,19,36,.08);
+        --shadow-h: 0 22px 40px -22px rgba(11,19,36,.35);
+        background: #f1f5f9; color: var(--txt1); font-family: 'Inter', sans-serif; min-height: calc(100vh - 80px); margin: -10px -15px 0;
+    }
+    .bn-dash * { box-sizing: border-box; letter-spacing: 0; }
+    .bn-content { padding: 20px 24px 30px; }
 
-    .hd-grid { display: grid; gap: 18px; margin-top: 20px; }
-    .hd-kpis { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
-    .hd-row2 { grid-template-columns: 2fr 1fr; }
-    .hd-row3 { grid-template-columns: repeat(3, 1fr); }
-    @media (max-width: 1100px) { .hd-row2, .hd-row3 { grid-template-columns: 1fr; } .hd-hero .hd-date { display: none; } }
+    /* loader bar */
+    .bn-loadbar { position: fixed; left: 0; top: 0; height: 3px; width: 0; z-index: 9999; opacity: 0; background: linear-gradient(90deg,#60a5fa,#6366f1,#a855f7); box-shadow: 0 0 12px rgba(99,102,241,.6); transition: width .4s, opacity .4s; }
 
-    .hd-card { background: var(--hd-card); border: 1px solid var(--hd-line); border-radius: 16px; padding: 18px 20px;
-        box-shadow: 0 2px 10px rgba(31,42,68,.05); transition: transform .25s ease, box-shadow .25s ease;
-        opacity: 0; transform: translateY(18px); animation: hdUp .6s cubic-bezier(.2,.7,.3,1) forwards; }
-    .hd-card:hover { transform: translateY(-4px); box-shadow: 0 12px 26px rgba(31,42,68,.12); }
-    @keyframes hdUp { to { opacity: 1; transform: translateY(0); } }
+    /* top bar: tabs + filters */
+    .bn-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+    .bn-tabs, .bn-seg { position: relative; display: flex; gap: 3px; padding: 5px; background: #fff; border: 1px solid #e3e8f1; border-radius: 14px; box-shadow: var(--shadow); max-width: 100%; overflow-x: auto; }
+    .bn-ink { position: absolute; left: 0; top: 5px; bottom: 5px; width: 0; border-radius: 10px; background: var(--ink); box-shadow: 0 8px 18px -8px rgba(11,19,36,.65); transition: transform .5s var(--ease), width .5s var(--ease); z-index: 0; pointer-events: none; }
+    .bn-seg .bn-ink { top: 4px; bottom: 4px; border-radius: 9px; background: linear-gradient(135deg,#2563eb,#4f46e5); box-shadow: 0 8px 16px -8px rgba(37,99,235,.8); }
+    .bn-seg { padding: 4px; border-radius: 12px; }
+    .bn-tab, .bn-pbtn { position: relative; z-index: 1; border: 0; background: transparent; cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 6px; font-family: inherit; outline: none; transition: color .35s var(--ease), background .2s; }
+    .bn-tab { padding: 9px 17px; border-radius: 10px; font-size: 12.5px; font-weight: 600; color: var(--txt2); }
+    .bn-tab i { font-size: 16px; transition: color .35s, transform .35s var(--ease); }
+    .bn-tab.active { color: #fff; }
+    .bn-tab.active i { color: #60a5fa; transform: scale(1.08); }
+    .bn-tab:not(.active):hover { background: var(--surface3); color: var(--txt1); }
+    .bn-pbtn { padding: 7px 14px; border-radius: 9px; font-size: 11.5px; font-weight: 600; color: var(--txt2); }
+    .bn-pbtn.active { color: #fff; }
+    .bn-tabs:not(.has-ink) .bn-tab.active { background: var(--ink); }
+    .bn-seg:not(.has-ink) .bn-pbtn.active { background: #2563eb; }
+    .bn-tabs:not(.has-ink) .bn-ink, .bn-seg:not(.has-ink) .bn-ink { opacity: 0; }
+    .bn-filters { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .bn-dates { display: none; align-items: center; gap: 6px; }
+    .bn-dates.show { display: flex; animation: bnFade .35s var(--ease) both; }
+    .bn-date { height: 38px; border: 1px solid #e3e8f1; border-radius: 11px; padding: 0 10px; font: 600 11.5px 'Inter', sans-serif; color: var(--txt1); background: #fff; box-shadow: var(--shadow); outline: none; }
+    .bn-date:focus { border-color: #93c5fd; box-shadow: 0 0 0 4px rgba(59,130,246,.12); }
+    .bn-apply { height: 38px; padding: 0 16px; border: 0; border-radius: 11px; color: #fff; font: 700 11.5px 'Inter', sans-serif; cursor: pointer; background: linear-gradient(135deg,#2563eb,#4f46e5); box-shadow: 0 8px 16px -8px rgba(37,99,235,.8); transition: transform .2s; }
+    .bn-apply:hover { transform: translateY(-1px); }
 
-    .hd-kpi { display: flex; align-items: center; gap: 14px; position: relative; overflow: hidden; }
-    .hd-kpi::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.6) 50%, transparent 70%);
-        transform: translateX(-100%); }
-    .hd-kpi:hover::after { animation: hdShine .9s ease; }
-    @keyframes hdShine { to { transform: translateX(100%); } }
-    .hd-ic { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; flex-shrink: 0; color: #fff; }
-    .hd-ic i { font-size: 26px; }
-    .hd-kpi .hd-val { font-size: 24px; font-weight: 700; line-height: 1.1; }
-    .hd-kpi .hd-lbl { font-size: 13px; color: var(--hd-muted); margin-top: 2px; }
-    .hd-kpi .hd-sub { font-size: 12px; margin-top: 4px; color: var(--hd-muted); }
-    .hd-up { color: #16a34a; font-weight: 600; } .hd-down { color: #dc2626; font-weight: 600; }
-    .c1 { background: linear-gradient(135deg,#4f7fd9,#3b4a8f); } .c2 { background: linear-gradient(135deg,#22c55e,#15803d); }
-    .c3 { background: linear-gradient(135deg,#f59e0b,#d97706); } .c4 { background: linear-gradient(135deg,#a855f7,#7c3aed); }
-    .c5 { background: linear-gradient(135deg,#06b6d4,#0e7490); } .c6 { background: linear-gradient(135deg,#f43f5e,#be123c); }
-    .c7 { background: linear-gradient(135deg,#64748b,#334155); } .c8 { background: linear-gradient(135deg,#14b8a6,#0f766e); }
+    /* greeting */
+    .bn-greet { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; animation: bnFade .6s var(--ease) both; }
+    .bn-greet-l { display: flex; align-items: center; gap: 13px; }
+    .bn-avatar { position: relative; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: #fff; background: linear-gradient(135deg,#1e3a8a,#3b82f6 60%,#818cf8); box-shadow: 0 0 0 3px #fff, 0 0 0 4px #dbeafe, 0 10px 20px -10px rgba(37,99,235,.7); }
+    .bn-avatar::after { content: ''; position: absolute; right: 0; bottom: 1px; width: 11px; height: 11px; border-radius: 50%; background: #22c55e; border: 2px solid #fff; }
+    .bn-hello { font-size: 12px; color: var(--txt3); font-weight: 500; }
+    .bn-hello b { display: block; font-size: 19px; color: var(--txt1); font-weight: 700; margin-top: 2px; }
+    .bn-gsub { font-size: 11px; color: var(--txt3); font-weight: 500; margin-top: 3px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .bn-role { font-size: 10px; font-weight: 700; color: #1d4ed8; background: #eff6ff; border: 1px solid #dbeafe; padding: 1px 8px; border-radius: 20px; text-transform: capitalize; }
+    .bn-greet-r { display: flex; align-items: center; gap: 10px; }
+    .bn-ptag { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 13px; background: #fff; border: 1px solid #e3e8f1; border-radius: 11px; box-shadow: var(--shadow); font-size: 11.5px; font-weight: 600; color: var(--txt2); white-space: nowrap; }
+    .bn-ptag i { color: var(--brand); font-size: 15px; }
+    .bn-updated { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; color: var(--txt3); font-weight: 500; }
+    .bn-updated b { color: var(--txt2); font-weight: 600; }
+    .bn-live { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; animation: bnPulse 2s infinite; }
+    .bn-iconbtn { width: 36px; height: 36px; border-radius: 11px; border: 1px solid #e3e8f1; background: #fff; color: var(--txt2); display: inline-flex; align-items: center; justify-content: center; font-size: 16px; cursor: pointer; box-shadow: var(--shadow); transition: color .2s, border-color .2s, transform .2s; }
+    .bn-iconbtn:hover { color: var(--brand); border-color: #93c5fd; transform: translateY(-1px); }
+    .bn-iconbtn.spin i { animation: bnSpin .8s linear infinite; }
+    .bn-error { display: none; margin-bottom: 14px; padding: 10px 12px; border-radius: 10px; border: 1px solid #fecaca; background: #fef2f2; color: #b91c1c; font-size: 12px; font-weight: 600; }
 
-    .hd-progress { height: 6px; background: #eef1f8; border-radius: 6px; margin-top: 8px; overflow: hidden; }
-    .hd-progress span { display: block; height: 100%; width: 0; border-radius: 6px; background: linear-gradient(90deg,#22c55e,#16a34a); transition: width 1.4s cubic-bezier(.2,.7,.3,1); }
+    /* panels */
+    .bn-panel { display: none; }
+    .bn-panel.active { display: block; animation: bnPanel .55s var(--ease) both; }
+    .bn-reveal { opacity: 0; transform: translateY(18px); }
+    .bn-reveal.in { animation: bnUp .75s var(--ease) both; animation-delay: var(--d, 0s); }
 
-    .hd-title { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-    .hd-title h4 { margin: 0; font-size: 16px; font-weight: 700; color: var(--hd-ink); }
-    .hd-title small { color: var(--hd-muted); }
-    .hd-chart { position: relative; height: 280px; }
-    .hd-chart.sm { height: 240px; }
-    .hd-empty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--hd-muted); font-size: 13px; }
+    /* hero */
+    .bn-hero { --glow: #3b82f6; position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); gap: 18px; padding: 22px 24px; margin-bottom: 6px; border-radius: 20px; color: #fff; border: 1px solid rgba(255,255,255,.06);
+        background: radial-gradient(620px 280px at 12% 125%, color-mix(in srgb, var(--glow) 38%, transparent), transparent 70%),
+                    radial-gradient(520px 300px at 105% -25%, color-mix(in srgb, var(--glow) 24%, transparent), transparent 70%),
+                    linear-gradient(135deg,#0b1324 0%,#111b31 55%,#0c1427 100%);
+        box-shadow: 0 28px 50px -28px rgba(11,19,36,.75); }
+    .bn-hero.green { --glow: #22c55e; } .bn-hero.purple { --glow: #a855f7; } .bn-hero.cyan { --glow: #06b6d4; } .bn-hero.amber { --glow: #f59e0b; }
+    .bn-hero::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+        background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+        background-size: 30px 30px; -webkit-mask-image: radial-gradient(ellipse 70% 90% at 75% 0%, #000, transparent 75%); mask-image: radial-gradient(ellipse 70% 90% at 75% 0%, #000, transparent 75%); }
+    .bn-hero::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 38%, rgba(255,255,255,.07) 50%, transparent 62%); animation: bnShine 8s ease-in-out infinite 1.2s; }
+    .bn-orb { position: absolute; width: 220px; height: 220px; border-radius: 50%; right: 34%; bottom: -120px; background: radial-gradient(circle, color-mix(in srgb, var(--glow) 40%, transparent), transparent 70%); filter: blur(10px); animation: bnFloat 9s ease-in-out infinite; pointer-events: none; }
+    .bn-hero-main { position: relative; z-index: 1; display: flex; flex-direction: column; min-width: 0; }
+    .bn-eyebrow { display: flex; align-items: center; gap: 8px; font-size: 10px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: color-mix(in srgb, var(--glow) 55%, #fff); }
+    .bn-eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--glow); animation: bnDot 2.2s infinite; }
+    .bn-hero-big { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+    .bn-hero-big b { font-size: 40px; font-weight: 700; line-height: 1; color: #fff; letter-spacing: -.02em; font-variant-numeric: tabular-nums; text-shadow: 0 6px 24px color-mix(in srgb, var(--glow) 45%, transparent); }
+    .bn-growth { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; color: #e2e8f0; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .bn-growth.up { color: #4ade80; background: rgba(34,197,94,.13); border-color: rgba(74,222,128,.35); }
+    .bn-growth.down { color: #f87171; background: rgba(239,68,68,.13); border-color: rgba(248,113,113,.35); }
+    .bn-growth .ly { color: #94a3b8; font-weight: 500; }
+    .bn-hero p { margin: 9px 0 0; font-size: 11.5px; color: #94a3b8; font-weight: 500; }
+    .bn-spark { display: block; width: 100%; height: 74px; margin-top: auto; padding-top: 12px; color: var(--glow); overflow: visible; filter: drop-shadow(0 8px 14px color-mix(in srgb, var(--glow) 45%, transparent)); }
+    .bn-spark.play { animation: bnRevealX 1.6s cubic-bezier(.65,0,.35,1) both .15s; }
+    .bn-hero-stat { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+    .bn-htile { position: relative; overflow: hidden; min-width: 0; padding: 14px 15px; border-radius: 14px; background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.08); backdrop-filter: blur(6px); transition: transform .35s var(--ease), background .35s, border-color .35s; }
+    .bn-htile:hover { transform: translateY(-3px); background: rgba(255,255,255,.075); border-color: color-mix(in srgb, var(--glow) 45%, transparent); }
+    .bn-htile .lbl { display: block; padding-right: 32px; font-size: 9.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #94a3b8; }
+    .bn-htile b { display: block; margin-top: 8px; font-size: 22px; font-weight: 700; color: #fff; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+    .bn-htile small { display: block; margin-top: 4px; font-size: 10px; color: #64748b; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bn-htile .ic { position: absolute; right: 12px; top: 12px; width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 15px; color: color-mix(in srgb, var(--glow) 50%, #fff); background: color-mix(in srgb, var(--glow) 16%, transparent); }
 
-    .hd-list { list-style: none; margin: 0; padding: 0; }
-    .hd-list li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px dashed var(--hd-line); }
-    .hd-list li:last-child { border-bottom: 0; }
-    .hd-av { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: #fff; font-size: 14px; flex-shrink: 0; }
-    .hd-list .hd-main { flex: 1; min-width: 0; }
-    .hd-list .hd-main b { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .hd-list .hd-main small { color: var(--hd-muted); }
-    .hd-list .hd-amt { font-weight: 700; font-size: 14px; white-space: nowrap; }
-    .hd-rank { font-size: 18px; width: 24px; text-align: center; }
-    .hd-none { color: var(--hd-muted); font-size: 13px; padding: 20px 0; text-align: center; }
-    .hd-pulse { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #22c55e; margin-right: 6px;
-        box-shadow: 0 0 0 0 rgba(34,197,94,.6); animation: hdPulse 1.8s infinite; }
-    @keyframes hdPulse { 70% { box-shadow: 0 0 0 10px rgba(34,197,94,0); } 100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); } }
+    /* section label */
+    .bn-slabel { display: flex; align-items: center; gap: 10px; margin: 28px 0 14px; font-size: 11px; font-weight: 700; color: var(--txt2); letter-spacing: .14em; text-transform: uppercase; }
+    .bn-slabel::before { content: ''; width: 16px; height: 3px; border-radius: 3px; background: linear-gradient(90deg,#2563eb,#818cf8); flex-shrink: 0; }
+    .bn-slabel::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg,#e2e8f0,transparent); }
+
+    /* grids */
+    .bn-kgrid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; }
+    .bn-g2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; margin-bottom: 14px; }
+    .bn-g3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; margin-bottom: 14px; }
+    .bn-g21 { display: grid; grid-template-columns: minmax(0,2fr) minmax(0,1fr); gap: 14px; margin-bottom: 14px; }
+
+    /* cards */
+    .bn-card { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); min-width: 0; transition: box-shadow .35s var(--ease), transform .35s var(--ease), border-color .35s; }
+    .bn-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-h); border-color: #cddaf3; background-image: radial-gradient(460px circle at var(--mx,50%) var(--my,0), rgba(59,130,246,.07), transparent 45%); }
+
+    /* KPI card */
+    .bn-kcard { --tone: #2563eb; display: flex; flex-direction: column; padding: 18px 20px 16px; min-height: 160px; overflow: hidden; isolation: isolate; }
+    .bn-kcard.green { --tone: #16a34a; } .bn-kcard.amber { --tone: #d97706; } .bn-kcard.purple { --tone: #7c3aed; } .bn-kcard.cyan { --tone: #0891b2; } .bn-kcard.red { --tone: #e11d48; }
+    .bn-kcard::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; z-index: 2; background: linear-gradient(90deg, var(--tone), color-mix(in srgb, var(--tone) 35%, #fff)); transform-origin: left; transform: scaleX(.22); transition: transform .6s var(--ease); }
+    .bn-kcard:hover::before { transform: scaleX(1); }
+    .bn-kcard::after { content: ''; position: absolute; right: -40px; top: -60px; width: 190px; height: 190px; border-radius: 50%; z-index: 0; opacity: .9; background: radial-gradient(circle, color-mix(in srgb, var(--tone) 13%, transparent), transparent 68%); transition: transform .6s var(--ease); }
+    .bn-kcard:hover::after { transform: scale(1.35); }
+    .bn-kcard:hover { border-color: color-mix(in srgb, var(--tone) 30%, #e6eaf2); box-shadow: 0 24px 44px -22px color-mix(in srgb, var(--tone) 55%, transparent); }
+    .bn-kcard > * { position: relative; z-index: 1; }
+    .bn-khead { display: flex; align-items: center; gap: 11px; margin-bottom: 16px; }
+    .bn-kicon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 19px; color: #fff; flex-shrink: 0; background: linear-gradient(135deg, color-mix(in srgb, var(--tone) 70%, #fff), var(--tone)); box-shadow: 0 10px 18px -10px var(--tone); transition: transform .35s var(--ease); }
+    .bn-card:hover .bn-kicon, .bn-card:hover .bn-chicon { transform: scale(1.08) rotate(-4deg); }
+    .bn-klabel { font-size: 10.5px; font-weight: 700; color: var(--txt3); text-transform: uppercase; letter-spacing: .06em; }
+    .bn-kval { font-size: 28px; font-weight: 700; color: var(--txt1); line-height: 1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+    .bn-ksub { font-size: 11px; color: var(--txt3); margin-top: 6px; font-weight: 500; }
+    .bn-kfoot { margin-top: auto; padding-top: 12px; }
+    .bn-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 20px; background: var(--surface3); color: var(--txt2); }
+    .bn-pill.up { background: #f0fdf4; color: #15803d; } .bn-pill.down { background: #fef2f2; color: #b91c1c; }
+    .bn-track { height: 6px; border-radius: 6px; background: var(--surface3); overflow: hidden; margin-top: 10px; }
+    .bn-fill { height: 100%; width: 0; border-radius: 6px; background: linear-gradient(90deg, color-mix(in srgb, var(--tone) 45%, #fff), var(--tone)); transition: width 1.2s var(--ease); }
+    .bn-ring-wrap { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .bn-ring { width: 70px; height: 70px; position: relative; flex-shrink: 0; }
+    .bn-ring svg { transform: rotate(-90deg); }
+    .bn-ring circle { fill: none; stroke-width: 7; }
+    .bn-ring .bg { stroke: var(--surface3); }
+    .bn-ring .fg { stroke: var(--tone); stroke-linecap: round; transition: stroke-dashoffset 1.3s var(--ease); }
+    .bn-ring span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: var(--tone); }
+
+    /* chart card */
+    .bn-chart { padding: 16px 18px; display: flex; flex-direction: column; }
+    .bn-chtitle { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; font-size: 13px; font-weight: 600; color: var(--txt1); }
+    .bn-tleft { display: flex; align-items: center; min-width: 0; }
+    .bn-chtitle small { display: block; font-size: 10.5px; font-weight: 500; color: var(--txt3); margin-top: 2px; }
+    .bn-chicon { --c: #2563eb; width: 30px; height: 30px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; margin-right: 10px; font-size: 16px; flex-shrink: 0; color: var(--c); background: color-mix(in srgb, var(--c) 12%, #fff); transition: transform .35s var(--ease); }
+    .bn-badge { font-size: 9.5px; font-weight: 700; padding: 3px 9px; border-radius: 20px; color: #1d4ed8; background: #eff6ff; white-space: nowrap; }
+    .bn-canvas { position: relative; height: 260px; flex: 1; }
+    .bn-canvas.sm { height: 220px; }
+    .bn-canvas.tall { height: 320px; }
+    .bn-empty { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 6px; color: var(--txt3); font-size: 12px; font-weight: 600; background: var(--surface2); border: 1px dashed var(--border2); border-radius: 10px; }
+    .bn-empty i { font-size: 24px; }
+    .bn-empty.show { display: flex; }
+
+    /* donut with centre + legend list */
+    .bn-donut-wrap { display: flex; align-items: center; gap: 18px; flex: 1; }
+    .bn-donut { position: relative; width: 180px; height: 180px; flex-shrink: 0; }
+    .bn-donut-c { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
+    .bn-donut-c b { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .bn-donut-c span { font-size: 10px; color: var(--txt3); font-weight: 600; text-transform: uppercase; letter-spacing: .08em; }
+    .bn-leglist { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; max-height: 220px; overflow-y: auto; }
+    .bn-legrow { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; font-size: 12px; animation: bnUp .45s var(--ease) both; animation-delay: calc(var(--i) * 50ms + .2s); }
+    .bn-legrow:hover { background: var(--surface2); }
+    .bn-legrow .sq { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+    .bn-legrow .nm { flex: 1; min-width: 0; color: var(--txt2); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bn-legrow .vl { font-weight: 700; font-variant-numeric: tabular-nums; }
+    .bn-legrow .pc { font-size: 10.5px; color: var(--txt3); font-weight: 600; width: 40px; text-align: right; }
+
+    /* leaderboard */
+    .bn-lb { display: flex; flex-direction: column; gap: 4px; max-height: 420px; overflow-y: auto; scrollbar-width: thin; }
+    .bn-lbrow { display: flex; align-items: center; gap: 11px; padding: 8px 10px; border-radius: 10px; transition: background .2s; animation: bnUp .45s var(--ease) both; animation-delay: calc(var(--i) * 55ms + .15s); }
+    .bn-lbrow:hover { background: var(--surface2); }
+    .bn-rank { width: 26px; height: 26px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--txt2); background: var(--surface3); flex-shrink: 0; }
+    .bn-rank.r1 { background: linear-gradient(135deg,#fde68a,#f59e0b); color: #78350f; }
+    .bn-rank.r2 { background: linear-gradient(135deg,#e2e8f0,#94a3b8); color: #1e293b; }
+    .bn-rank.r3 { background: linear-gradient(135deg,#fed7aa,#ea580c); color: #fff; }
+    .bn-lbmain { flex: 1; min-width: 0; }
+    .bn-lbhead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .bn-lbname { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bn-lbval { font-size: 12.5px; font-weight: 700; color: var(--brand); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .bn-lbmeta { font-size: 10.5px; color: var(--txt3); font-weight: 500; margin: 2px 0 5px; display: flex; justify-content: space-between; }
+    .bn-lbtrack { height: 5px; border-radius: 5px; background: var(--surface3); overflow: hidden; }
+    .bn-lbfill { height: 100%; width: var(--w); border-radius: 5px; background: linear-gradient(90deg,#93c5fd,#2563eb); animation: bnGrow 1s var(--ease) both; animation-delay: calc(var(--i) * 55ms + .3s); }
+    .bn-lb.green .bn-lbfill { background: linear-gradient(90deg,#86efac,#16a34a); } .bn-lb.green .bn-lbval { color: #15803d; }
+    .bn-lb.purple .bn-lbfill { background: linear-gradient(90deg,#c4b5fd,#7c3aed); } .bn-lb.purple .bn-lbval { color: #6d28d9; }
+    .bn-lb.amber .bn-lbfill { background: linear-gradient(90deg,#fde68a,#d97706); } .bn-lb.amber .bn-lbval { color: #b45309; }
+    .bn-lb.cyan .bn-lbfill { background: linear-gradient(90deg,#a5f3fc,#0891b2); } .bn-lb.cyan .bn-lbval { color: #0e7490; }
+    .bn-feed .bn-lbrow { padding: 9px 10px; }
+    .bn-feed .bn-av { width: 32px; height: 32px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #fff; flex-shrink: 0; }
+
+    /* skeleton while loading */
+    .bn-dash.is-loading [data-k], .bn-dash.is-loading .bn-hero-big b, .bn-dash.is-loading .bn-htile b { color: transparent !important; text-shadow: none; border-radius: 6px; background: linear-gradient(90deg, #eef2f7 0, #e2e8f0 40%, #eef2f7 80%); background-size: 800px 100%; animation: bnShimmer 1.2s linear infinite; }
+    .bn-dash.is-loading .bn-hero b { background: linear-gradient(90deg, rgba(255,255,255,.06) 0, rgba(255,255,255,.16) 40%, rgba(255,255,255,.06) 80%); background-size: 800px 100%; }
+
+    @keyframes bnUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    @keyframes bnFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    @keyframes bnPanel { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+    @keyframes bnGrow { from { width: 0; } }
+    @keyframes bnShimmer { 0% { background-position: -400px 0; } 100% { background-position: 400px 0; } }
+    @keyframes bnPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(22,163,74,.35); } 50% { box-shadow: 0 0 0 6px rgba(22,163,74,0); } }
+    @keyframes bnDot { 0%,100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--glow) 60%, transparent); } 50% { box-shadow: 0 0 0 6px transparent; } }
+    @keyframes bnSpin { to { transform: rotate(360deg); } }
+    @keyframes bnShine { 0%, 62% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+    @keyframes bnRevealX { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+    @keyframes bnFloat { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-18px,12px); } }
+
+    @media (max-width: 1200px) { .bn-kgrid { grid-template-columns: repeat(2, minmax(0,1fr)); } .bn-g3 { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+    @media (max-width: 1100px) { .bn-hero { grid-template-columns: 1fr; } .bn-hero-big b { font-size: 34px; } .bn-g21 { grid-template-columns: 1fr; } }
+    @media (max-width: 900px) { .bn-g2, .bn-g3 { grid-template-columns: 1fr; } .bn-dash { margin: 0; } }
+    @media (max-width: 640px) {
+        .bn-content { padding: 14px 12px 24px; }
+        .bn-kgrid { grid-template-columns: 1fr; }
+        .bn-top, .bn-filters, .bn-tabs { width: 100%; }
+        .bn-hero { padding: 18px; } .bn-hero-big b { font-size: 28px; } .bn-htile b { font-size: 18px; }
+        .bn-donut-wrap { flex-direction: column; align-items: stretch; } .bn-donut { margin: 0 auto; }
+    }
+    @media (prefers-reduced-motion: reduce) { .bn-dash *, .bn-dash *::before, .bn-dash *::after { animation: none !important; transition: none !important; } .bn-reveal { opacity: 1; transform: none; } }
 </style>
 
 @php
-    $presentPct = $kpi['team_size'] > 0 ? min(100, round($kpi['present_today'] / $kpi['team_size'] * 100)) : 0;
-    $hour = now()->hour;
-    $greet = $hour < 12 ? 'Good Morning' : ($hour < 17 ? 'Good Afternoon' : 'Good Evening');
-    $cards = [
-        ['ic' => 'payments',        'c' => 'c1', 'val' => $kpi['orders_value'], 'money' => true, 'lbl' => 'Order Value (This Month)',
-         'sub' => $kpi['orders_growth'] === null ? $kpi['orders_count'].' orders' :
-                  '<span class="'.($kpi['orders_growth'] >= 0 ? 'hd-up' : 'hd-down').'">'.($kpi['orders_growth'] >= 0 ? '▲' : '▼').' '.abs($kpi['orders_growth']).'%</span> vs last month · '.$kpi['orders_count'].' orders'],
-        ['ic' => 'groups',          'c' => 'c2', 'val' => $kpi['customers'],   'lbl' => 'Total Customers', 'sub' => '+'.$kpi['new_customers'].' new this month'],
-        ['ic' => 'leaderboard',     'c' => 'c3', 'val' => $kpi['leads_month'], 'lbl' => 'Leads (This Month)', 'sub' => number_format($kpi['leads_total']).' total leads'],
-        ['ic' => 'how_to_reg',      'c' => 'c4', 'val' => $kpi['present_today'], 'lbl' => 'Present Today', 'sub' => 'of '.$kpi['team_size'].' team members', 'progress' => $presentPct],
-        ['ic' => 'where_to_vote',   'c' => 'c5', 'val' => $kpi['checkins_today'], 'lbl' => 'Check-ins Today', 'sub' => '<span class="hd-pulse"></span>Live field activity'],
-        ['ic' => 'task_alt',        'c' => 'c8', 'val' => $kpi['open_tasks'],  'lbl' => 'Open Tasks', 'sub' => 'Pending / In progress / Reopen'],
-        ['ic' => 'support_agent',   'c' => 'c6', 'val' => $kpi['open_complaints'], 'lbl' => 'Open Complaints', 'sub' => 'Open + Pending'],
-        ['ic' => 'receipt_long',    'c' => 'c7', 'val' => $kpi['pending_expense'], 'money' => true, 'lbl' => 'Expenses Pending Approval', 'sub' => 'Awaiting checker'],
-    ];
-    $avColors = ['#4f7fd9','#22c55e','#f59e0b','#a855f7','#06b6d4','#f43f5e'];
+    $bnUser = auth()->user();
+    $bnName = trim((string) ($bnUser->name ?? '')) ?: 'there';
+    $bnParts = preg_split('/\s+/', $bnName) ?: [$bnName];
+    $bnFirst = \Illuminate\Support\Str::title($bnParts[0]);
+    $bnInitials = collect($bnParts)->filter()->take(2)->map(fn ($p) => mb_strtoupper(mb_substr($p, 0, 1)))->implode('');
+    $bnRole = ($bnUser && method_exists($bnUser, 'getRoleNames')) ? $bnUser->getRoleNames()->first() : null;
 @endphp
 
-<div class="hd-wrap">
-    <div class="hd-hero">
-        <span class="hd-bubble b1"></span><span class="hd-bubble b2"></span><span class="hd-bubble b3"></span>
-        <h2>{{ $greet }}, {{ Auth::user()->name }} 👋</h2>
-        <p>Here's what's happening across your team today.</p>
-        <div class="hd-date"><b>{{ now()->format('d') }}</b>{{ now()->format('F Y, l') }}</div>
-    </div>
+<div class="bn-dash is-loading" id="bnDash" data-url="{{ route('home-dashboard.data') }}">
+    <div class="bn-loadbar" id="bnLoadbar"></div>
+    <div class="bn-content">
 
-    {{-- KPI cards --}}
-    <div class="hd-grid hd-kpis">
-        @foreach($cards as $i => $c)
-            <div class="hd-card hd-kpi" style="animation-delay: {{ 0.05 * $i }}s">
-                <div class="hd-ic {{ $c['c'] }}"><i class="material-icons">{{ $c['ic'] }}</i></div>
-                <div style="flex:1;min-width:0">
-                    <div class="hd-val" data-count="{{ $c['val'] }}" data-money="{{ !empty($c['money']) ? 1 : 0 }}">0</div>
-                    <div class="hd-lbl">{{ $c['lbl'] }}</div>
-                    <div class="hd-sub">{!! $c['sub'] !!}</div>
-                    @isset($c['progress'])
-                        <div class="hd-progress"><span data-width="{{ $c['progress'] }}"></span></div>
-                    @endisset
+        {{-- ===== Tabs + period filter ===== --}}
+        <div class="bn-top">
+            <div class="bn-tabs" id="bnTabs" role="tablist">
+                <span class="bn-ink"></span>
+                <button type="button" class="bn-tab active" data-tab="sales"><i class="ti ti-chart-line"></i>Sales</button>
+                <button type="button" class="bn-tab" data-tab="leads"><i class="ti ti-target-arrow"></i>Leads</button>
+                <button type="button" class="bn-tab" data-tab="team"><i class="ti ti-users"></i>Team &amp; Field</button>
+                <button type="button" class="bn-tab" data-tab="service"><i class="ti ti-tool"></i>Service</button>
+            </div>
+            <div class="bn-filters">
+                <div class="bn-dates" id="bnDates">
+                    <input type="date" class="bn-date" id="bnFrom" value="{{ now()->startOfMonth()->format('Y-m-d') }}">
+                    <span style="font-size:11px;color:var(--txt3)">to</span>
+                    <input type="date" class="bn-date" id="bnTo" value="{{ now()->format('Y-m-d') }}">
+                    <button type="button" class="bn-apply" id="bnApply">Apply</button>
+                </div>
+                <div class="bn-seg" id="bnPeriod">
+                    <span class="bn-ink"></span>
+                    <button type="button" class="bn-pbtn active" data-period="MTD">MTD</button>
+                    <button type="button" class="bn-pbtn" data-period="YTD">YTD (Apr-Mar)</button>
+                    <button type="button" class="bn-pbtn" data-period="CUSTOM">Custom</button>
                 </div>
             </div>
-        @endforeach
-    </div>
+        </div>
 
-    {{-- Orders trend + Leads status --}}
-    <div class="hd-grid hd-row2">
-        <div class="hd-card" style="animation-delay:.4s">
-            <div class="hd-title"><h4>Order Value Trend</h4><small>Last 12 months</small></div>
-            <div class="hd-chart"><canvas id="hdOrders"></canvas></div>
+        {{-- ===== Greeting ===== --}}
+        <div class="bn-greet">
+            <div class="bn-greet-l">
+                <span class="bn-avatar">{{ $bnInitials ?: 'U' }}</span>
+                <div>
+                    <div class="bn-hello"><span id="bnHello">Welcome back</span>,<b>{{ $bnFirst }}</b></div>
+                    <div class="bn-gsub">@if($bnRole)<span class="bn-role">{{ $bnRole }}</span>@endif<span>{{ now()->format('l, d M Y') }}</span></div>
+                </div>
+            </div>
+            <div class="bn-greet-r">
+                <span class="bn-ptag"><i class="ti ti-calendar-event"></i><span id="bnPeriodTag">This month</span></span>
+                <span class="bn-updated"><span class="bn-live"></span>Updated <b id="bnUpdated">—</b></span>
+                <button type="button" class="bn-iconbtn" id="bnRefresh" title="Refresh"><i class="ti ti-refresh"></i></button>
+            </div>
         </div>
-        <div class="hd-card" style="animation-delay:.45s">
-            <div class="hd-title"><h4>Leads by Status</h4><small>All time</small></div>
-            <div class="hd-chart"><canvas id="hdLeads"></canvas></div>
-        </div>
-    </div>
+        <div class="bn-error" id="bnError"></div>
 
-    {{-- Attendance / Complaints / Tasks --}}
-    <div class="hd-grid hd-row3">
-        <div class="hd-card" style="animation-delay:.5s">
-            <div class="hd-title"><h4>Attendance</h4><small>Last 7 days</small></div>
-            <div class="hd-chart sm"><canvas id="hdAttendance"></canvas></div>
-        </div>
-        <div class="hd-card" style="animation-delay:.55s">
-            <div class="hd-title"><h4>Complaints</h4><small>By status</small></div>
-            <div class="hd-chart sm"><canvas id="hdComplaints"></canvas></div>
-        </div>
-        <div class="hd-card" style="animation-delay:.6s">
-            <div class="hd-title"><h4>Tasks</h4><small>By status</small></div>
-            <div class="hd-chart sm"><canvas id="hdTasks"></canvas></div>
-        </div>
-    </div>
+        {{-- ================= SALES ================= --}}
+        <div class="bn-panel active" id="panel-sales">
+            <div class="bn-hero bn-reveal">
+                <span class="bn-orb"></span>
+                <div class="bn-hero-main">
+                    <div class="bn-eyebrow"><span class="dot"></span>Blueneba · Primary Sales</div>
+                    <div class="bn-hero-big"><b data-h="sales.primary.value" data-fmt="money">—</b><span class="bn-growth" data-growth="sales.primary"></span></div>
+                    <p>Invoiced sales (net amount) for the selected period</p>
+                    <svg class="bn-spark" data-spark="sales.primary.trend" viewBox="0 0 600 80" preserveAspectRatio="none"></svg>
+                </div>
+                <div class="bn-hero-stat">
+                    <div class="bn-htile"><span class="lbl">Invoices</span><i class="ti ti-file-invoice ic"></i><b data-h="sales.primary.invoices">—</b><small>billed in period</small></div>
+                    <div class="bn-htile"><span class="lbl">Quantity</span><i class="ti ti-packages ic"></i><b data-h="sales.primary.qty">—</b><small>units sold</small></div>
+                    <div class="bn-htile"><span class="lbl">Billed dealers</span><i class="ti ti-building-store ic"></i><b data-h="sales.primary.dealers">—</b><small>unique dealers</small></div>
+                    <div class="bn-htile"><span class="lbl">Secondary orders</span><i class="ti ti-shopping-cart ic"></i><b data-h="sales.secondary.value" data-fmt="money">—</b><small>SFA app order value</small></div>
+                </div>
+            </div>
 
-    {{-- Lists --}}
-    <div class="hd-grid hd-row3">
-        <div class="hd-card" style="animation-delay:.65s">
-            <div class="hd-title"><h4>🏆 Top Performers</h4><small>This month</small></div>
-            <ul class="hd-list">
-                @forelse($topPerformers as $i => $p)
-                    <li>
-                        <span class="hd-rank">{{ ['🥇','🥈','🥉'][$i] ?? ($i + 1) }}</span>
-                        <span class="hd-av" style="background:{{ $avColors[$i % 6] }}">{{ strtoupper(mb_substr($p->name, 0, 1)) }}</span>
-                        <div class="hd-main"><b>{{ $p->name }}</b><small>{{ $p->orders }} orders</small></div>
-                        <span class="hd-amt">₹{{ number_format($p->total, 0) }}</span>
-                    </li>
-                @empty
-                    <li class="hd-none">No orders this month yet</li>
-                @endforelse
-            </ul>
-        </div>
-        <div class="hd-card" style="animation-delay:.7s">
-            <div class="hd-title"><h4>Recent Orders</h4><a href="{{ url('orders') }}"><small>View all →</small></a></div>
-            <ul class="hd-list">
-                @forelse($recentOrders as $i => $o)
-                    <li>
-                        <span class="hd-av" style="background:{{ $avColors[($i + 2) % 6] }}"><i class="material-icons" style="font-size:18px">shopping_bag</i></span>
-                        <div class="hd-main"><b>{{ optional($o->buyers)->name ?? 'Customer' }}</b>
-                            <small>#{{ $o->orderno ?? $o->id }} · {{ $o->order_date ? \Carbon\Carbon::parse($o->order_date)->format('d M Y') : '' }}</small></div>
-                        <span class="hd-amt">₹{{ number_format((float) $o->grand_total, 0) }}</span>
-                    </li>
-                @empty
-                    <li class="hd-none">No orders yet</li>
-                @endforelse
-            </ul>
-        </div>
-        <div class="hd-card" style="animation-delay:.75s">
-            <div class="hd-title"><h4>Latest Leads</h4><a href="{{ url('leads') }}"><small>View all →</small></a></div>
-            <ul class="hd-list">
-                @forelse($recentLeads as $i => $l)
-                    <li>
-                        <span class="hd-av" style="background:{{ $avColors[($i + 4) % 6] }}">{{ strtoupper(mb_substr($l->company_name ?: 'L', 0, 1)) }}</span>
-                        <div class="hd-main"><b>{{ $l->company_name ?: 'Unnamed lead' }}</b>
-                            <small>{{ $l->lead_source ?: 'Direct' }} · {{ optional($l->created_at)->diffForHumans() }}</small></div>
-                    </li>
-                @empty
-                    <li class="hd-none">No leads yet</li>
-                @endforelse
-            </ul>
-        </div>
-    </div>
+            <div class="bn-slabel">Key Metrics</div>
+            <div class="bn-kgrid">
+                <div class="bn-card bn-kcard bn-reveal" style="--d:.05s">
+                    <div class="bn-khead"><span class="bn-kicon"><i class="ti ti-shopping-cart"></i></span><span class="bn-klabel">Secondary Orders</span></div>
+                    <div class="bn-kval" data-k="sales.secondary.value" data-fmt="money">—</div>
+                    <div class="bn-ksub"><span data-k="sales.secondary.orders">—</span> orders · avg <span data-k="sales.secondary.avg" data-fmt="money">—</span></div>
+                    <div class="bn-kfoot"><span class="bn-pill" data-pill="sales.secondary"></span></div>
+                </div>
+                <div class="bn-card bn-kcard green bn-reveal" style="--d:.1s">
+                    <div class="bn-khead"><span class="bn-kicon"><i class="ti ti-users-group"></i></span><span class="bn-klabel">Customers</span></div>
+                    <div class="bn-kval" data-k="sales.customers.total">—</div>
+                    <div class="bn-ksub">Registered in your network</div>
+                    <div class="bn-kfoot"><span class="bn-pill up"><i class="ti ti-user-plus"></i>+<span data-k="sales.customers.new">0</span> new in period</span></div>
+                </div>
+                <div class="bn-card bn-kcard amber bn-reveal" style="--d:.15s">
+                    <div class="bn-khead"><span class="bn-kicon"><i class="ti ti-user-check"></i></span><span class="bn-klabel">Ordering Customers</span></div>
+                    <div class="bn-kval" data-k="sales.secondary.buyers">—</div>
+                    <div class="bn-ksub">Placed at least 1 order in period</div>
+                    <div class="bn-kfoot"><div class="bn-track"><div class="bn-fill" data-bar="buyersShare"></div></div></div>
+                </div>
+                <div class="bn-card bn-kcard purple bn-reveal" style="--d:.2s">
+                    <div class="bn-khead"><span class="bn-kicon"><i class="ti ti-receipt-rupee"></i></span><span class="bn-klabel">Primary Sales</span></div>
+                    <div class="bn-kval" data-k="sales.primary.value" data-fmt="money">—</div>
+                    <div class="bn-ksub">Prev. period <span data-k="sales.primary.prev" data-fmt="money">—</span></div>
+                    <div class="bn-kfoot"><span class="bn-pill" data-pill="sales.primary"></span></div>
+                </div>
+            </div>
 
-    {{-- Customers by type --}}
-    <div class="hd-grid" style="grid-template-columns:1fr">
-        <div class="hd-card" style="animation-delay:.8s">
-            <div class="hd-title"><h4>Customers by Type</h4><small>Your network</small></div>
-            <div class="hd-chart sm"><canvas id="hdCustomers"></canvas></div>
+            <div class="bn-slabel">Performance</div>
+            <div class="bn-g21">
+                <div class="bn-card bn-chart bn-reveal">
+                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon"><i class="ti ti-chart-area-line"></i></span><span>Sales trend<small>Primary invoiced vs secondary orders</small></span></span><span class="bn-badge" data-badge></span></div>
+                    <div class="bn-canvas tall"><canvas id="cSalesTrend"></canvas><div class="bn-empty"><i class="ti ti-chart-line"></i>No sales in this period</div></div>
+                </div>
+                <div class="bn-card bn-chart bn-reveal" style="--d:.08s">
+                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#7c3aed"><i class="ti ti-category"></i></span><span>Division wise<small>Primary sales share</small></span></span></div>
+                    <div class="bn-donut-wrap" style="flex-direction:column">
+                        <div class="bn-donut"><canvas id="cDivision"></canvas><div class="bn-donut-c"><b data-k="sales.primary.value" data-fmt="money">—</b><span>Total</span></div><div class="bn-empty"><i class="ti ti-chart-donut"></i>No data</div></div>
+                        <div class="bn-leglist" id="lDivision" style="width:100%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bn-g3">
+                <div class="bn-card bn-chart bn-reveal">
+                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#d97706"><i class="ti ti-crown"></i></span><span>Top dealers<small>By primary sales</small></span></span><span class="bn-badge" data-badge></span></div>
+                    <div class="bn-lb amber" id="lbDealers"></div>
+                </div>
+                <div class="bn-card bn-chart bn-reveal" style="--d:.08s">
+                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#16a34a"><i class="ti ti-trophy"></i></span><span>Top performers<small>By secondary order value</small></span></span><span class="bn-badge" data-badge></span></div>
+                    <div class="bn-lb green" id="lbPerformers"></div>
+                </div>
+                <div class="bn-card bn-chart bn-reveal" style="--d:.16s">
+                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#0891b2"><i class="ti ti-package"></i></span><span>Top products<small>By primary sales value</small></span></span><span class="bn-badge" data-badge></span></div>
+                    <div class="bn-lb cyan" id="lbProducts"></div>
+                </div>
+            </div>
+
+            <div class="bn-g2">
+                <div class="bn-card bn-chart bn-reveal">
+                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon"><i class="ti ti-map-2"></i></span><span>Branch wise sales<small>Top 10 branches · primary</small></span></span><span class="bn-badge" data-badge></span></div>
+                    <div class="bn-canvas tall"><canvas id="cBranch"></canvas><div class="bn-empty"><i class="ti ti-chart-bar"></i>No branch data</div></div>
+                </div>
+                <div class="bn-card bn-chart bn-reveal" style="--d:.08s">
+                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#16a34a"><i class="ti ti-users-group"></i></span><span>Customer network<small>By customer type</small></span></span></div>
+                    <div class="bn-donut-wrap">
+                        <div class="bn-donut"><canvas id="cCustType"></canvas><div class="bn-donut-c"><b data-k="sales.customers.total">—</b><span>Customers</span></div><div class="bn-empty"><i class="ti ti-chart-donut"></i>No data</div></div>
+                        <div class="bn-leglist" id="lCustType"></div>
+                    </div>
+                </div>
+            </div>
         </div>
+
+        {{-- ================= LEADS ================= --}}
+        <div class="bn-panel" id="panel-leads">
+            <div class="bn-hero amber bn-reveal">
+                <span class="bn-orb"></span>
+                <div class="bn-hero-main">
+                    <div class="bn-eyebrow"><span class="dot"></span>Blueneba · Lead Pipeline</div>
+                    <div class="bn-hero-big"><b data-h="leads.new">—</b><span class="bn-growth" data-growth="leads"></span></div>
+                    <p>New leads generated in the selected period</p>
+                    <svg class="bn-spark" data-spark="leads.trend" viewBox="0 0 600 80" preserveAspectRatio="none"></svg>
+                </div>
+                <div class="bn-hero-stat">
+                    <div class="bn-htile"><span class="lbl">Converted</span><i class="ti ti-circle-check ic"></i><b data-h="leads.converted">—</b><small>leads won in period</small></div>
+                    <div class="bn-htile"><span class="lbl">Conversion</span><i class="ti ti-percentage ic"></i><b data-h="leads.conversion" data-fmt="pct">—</b><small>converted / new</small></div>
+                    <div class="bn-htile"><span class="lbl">Opportunities</span><i class="ti ti-bulb ic"></i><b data-h="leads.opp_count">—</b><small>created in period</small></div>
+                    <div class="bn-htile"><span class="lbl">Pipeline value</span><i class="ti ti-currency-rupee ic"></i><b data-h="leads.opp_value" data-fmt="money">—</b><small>opportunity amount</small></div>
+                </div>
+            </div>
+
+            <div class="bn-slabel">Key Metrics</div>
+            <div class="bn-kgrid">
+                <div class="bn-card bn-kcard amber bn-reveal" style="--d:.05s">
+                    <div class="bn-khead"><span class="bn-kicon"><i class="ti ti-user-plus"></i></span><span class="bn-klabel">New Leads</span></div>
+                    <div class="bn-kval" data-k="leads.new">—</div>
+                    <div class="bn-ksub">Prev. period <span data-k="leads.prev">—</span></div>
+                    <div class="bn-kfoot"><span class="bn-pill" data-pill="leads"></span></div>
+                </div>
+                <div class="bn-card bn-kcard bn-reveal" style="--d:.1s">
+                    <div class="bn-khead"><span class="bn-kicon"><i class="ti ti-database"></i></span><span class="bn-klabel">Total Leads</span></div>
+                    <div class="bn-kval" data-k="leads.total">—</div>
+                    <div class="bn-ksub">All leads assigned to your team</div>
+                </div>
+                <div class="bn-card bn-kcard green bn-reveal" style="--d:.15s">
+                    <div class="bn-khead"><span class="bn-kicon"><i class="ti ti-circle-check"></i></span><span class="bn-klabel">Conversion Rate</span></div>
+                    <div class="bn-ring-wrap">
+                        <div><div class="bn-kval" data-k="leads.converted">—</div><div class="bn-ksub">leads converted</div></div>
+                        <div class="bn-ring"><svg width="70" height="70" viewBox="0 0 70 70"><circle class="bg" cx="35" cy="35" r="29"/><circle class="fg" data-ring="leads.conversion" cx="35" cy="35" r="29" stroke-dasharray="182.2" stroke-dashoffset="182.2"/></svg><span data-k="leads.conversion" data-fmt="pct">—</span></div>
+                    </div>
+                </div>
+                <div class="bn-card bn-kcard purple bn-reveal" style="--d:.2s">
+                    <div class="bn-khead"><span class="bn-kicon"><i class="ti ti-bulb"></i></span><span class="bn-klabel">Pipeline Value</span></div>
+                    <div class="bn-kval" data-k="leads.opp_value" data-fmt="money">—</div>
+                    <div class="bn-ksub"><span data-k="leads.opp_count">—</span> opportunities in period</div>
+                </div>
+            </div>
+
+            <div class="bn-slabel">Pipeline Analysis</div>
+            <div class="bn-g21">
+                <div class="bn-card bn-chart bn-reveal">
+                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#d97706"><i class="ti ti-chart-bar"></i></span><span>Lead inflow<small>New leads over time</small></span></span><span class="bn-badge" data-badge></span></div>
+                    <div class="bn-canvas tall"><canvas id="cLeadTrend"></canvas><div class="bn-empty"><i class="ti ti-chart-bar"></i>No leads in this period</div></div>
+                </div>
+                <div class="bn-card bn-chart bn-reveal" style="--d:.08s">
+                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#7c3aed"><i class="ti ti-chart-donut"></i></span><span>Lead status<small>All leads</small></span></span></div>
+                    <div class="bn-donut-wrap" style="flex-direction:column">
+                        <div class="bn-donut"><canvas id="cLeadStatus"></canvas><div class="bn-donut-c"><b data-k="leads.total">—</b><span>Leads</span></div><div class="bn-empty"><i class="ti ti-chart-donut"></i>No data</div></div>
+                        <div class="bn-leglist" id="lLeadStatus" style="width:100%"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="bn-g3">
+                <div class="bn-card bn-chart bn-reveal">
+                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#0891b2"><i class="ti ti-world"></i></span><span>Lead sources<small>Where leads come from</small></span></span><span class="bn-badge" data-badge></span></div>
+                    <div class="bn-canvas"><canvas id="cLeadSource"></canvas><div class="bn-empty"><i class="ti ti-chart-bar"></i>No data</div></div>
+                </div>
+                <div class="bn-card bn-chart bn-reveal" style="--d:.08s">
+                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#16a34a"><i class="ti ti-trophy"></i></span><span>Top lead owners<small>Leads · converted</small></span></span><span class="bn-badge" data-badge></span></div>
+                    <div class="bn-lb green" id="lbOwners"></div>
+                </div>
+                <div class="bn-card bn-chart bn-reveal" style="--d:.16s">
+                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#d97706"><i class="ti ti-clock"></i></span><span>Latest leads<small>Most recent first</small></span></span><a href="{{ url('leads') }}" class="bn-badge">View all</a></div>
+                    <div class="bn-lb bn-feed" id="lbRecentLeads"></div>
+                </div>
+            </div>
+        </div>
+
+        {{-- ================= TEAM ================= --}}
+        <div class="bn-panel" id="panel-team">
+            <div class="bn-hero purple bn-reveal">
+                <span class="bn-orb"></span>
+                <div class="bn-hero-main">
+                    <div class="bn-eyebrow"><span class="dot"></span>Blueneba · Field Force Today</div>
+                    <div class="bn-hero-big"><b data-h="team.present">—</b><span class="bn-growth"><i class="ti ti-users"></i><span>of <span data-h="team.size">—</span> active · <span data-h="team.present_pct" data-fmt="pct">—</span></span></span></div>
+                    <p>Team members who punched in today</p>
+                    <svg class="bn-spark" data-spark="team.att_trend" viewBox="0 0 600 80" preserveAspectRatio="none"></svg>
+                </div>
+                <div class="bn-hero-stat">
+                    <div class="bn-htile"><span class="lbl">Check-ins today</span><i class="ti ti-map-pin ic"></i><b data-h="team.checkins_today">—</b><small>customer visits</small></div>
+                    <div class="bn-htile"><span class="lbl">Avg. daily present</span><i class="ti ti-calendar-stats ic"></i><b data-h="team.avg_present">—</b><small>on working days in period</small></div>
+                    <div class="bn-htile"><span class="lbl">Open tasks</span><i class="ti ti-list-check ic"></i><b data-h="team.tasks_open">—</b><small>pending / in progress</small></div>
+                    <div class="bn-htile"><span class="lbl">Expense pending</span><i class="ti ti-receipt ic"></i><b data-h="team.expenses.pending" data-fmt="money">—</b><small>awaiting approval</small></div>
+                </div>
+            </div>
+
+            <div class="bn-slabel">Key Metrics</div>
+            <div class="bn-kgrid">
+                <div class="bn-card bn-kcard purple bn-reveal" style="--d:.05s">
+                    <div class="bn-khead"><span class="bn-kicon"><i class="ti ti-fingerprint"></i></span><span class="bn-klabel">Attendance Today</span></div>
+                    <div class="bn-ring-wrap">
+                        <div><div class="bn-kval" data-k="team.present">—</div><div class="bn-ksub">of <span data-k="team.size">—</span> team members</div></div>
+                        <div class="bn-ring"><svg width="70" height="70" viewBox="0 0 70 70"><circle class="bg" cx="35" cy="35" r="29"/><circle class="fg" data-ring="team.present_pct" cx="35" cy="35" r="29" stroke-dasharray="182.2" stroke-dashoffset="182.2"/></svg><span data-k="team.present_pct" data-fmt="pct">—</span></div>
+                    </div>
+                </div>
+                <div class="bn-card bn-kcard cyan bn-reveal" style="--d:.1s">
+                    <div class="bn-khead"><span class="bn-kicon"><i class="ti ti-map-pin-check"></i></span><span class="bn-klabel">Customer Visits</span></div>
+                    <div class="bn-kval" data-k="team.checkins">—</div>
+                    <div class="bn-ksub">Check-ins in selected period</div>
+                </div>
+                <div class="bn-card bn-kcard green bn-reveal" style="--d:.15s">
+                    <div class="bn-khead"><span class="bn-kicon"><i class="ti ti-checks"></i></span><span class="bn-klabel">Tasks Completed</span></div>
+                    <div class="bn-kval" data-k="team.tasks_done">—</div>
+                    <div class="bn-ksub"><span data-k="team.tasks_open">—</span> still open</div>
+                </div>
+                <div class="bn-card bn-kcard amber bn-reveal" style="--d:.2s">
+                    <div class="bn-khead"><span class="bn-kicon"><i class="ti ti-receipt-rupee"></i></span><span class="bn-klabel">Expenses Claimed</span></div>
+                    <div class="bn-kval" data-k="team.expenses.claimed" data-fmt="money">—</div>
+                    <div class="bn-ksub"><span data-k="team.expenses.pending_count">—</span> claims pending approval</div>
+                </div>
+            </div>
+
+            <div class="bn-slabel">Field Activity</div>
+            <div class="bn-g2">
+                <div class="bn-card bn-chart bn-reveal">
+                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#7c3aed"><i class="ti ti-calendar-stats"></i></span><span>Attendance & visits<small>Present employees vs customer check-ins</small></span></span><span class="bn-badge" data-badge></span></div>
+                    <div class="bn-canvas tall"><canvas id="cAttendance"></canvas><div class="bn-empty"><i class="ti ti-chart-bar"></i>No attendance in this period</div></div>
+                </div>
+                <div class="bn-card bn-chart bn-reveal" style="--d:.08s">
+                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#0891b2"><i class="ti ti-walk"></i></span><span>Top field visitors<small>Check-ins · unique customers</small></span></span><span class="bn-badge" data-badge></span></div>
+                    <div class="bn-lb cyan" id="lbVisitors"></div>
+                </div>
+            </div>
+            <div class="bn-g2">
+                <div class="bn-card bn-chart bn-reveal">
+                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#16a34a"><i class="ti ti-list-check"></i></span><span>Tasks by status<small>All tasks of your team</small></span></span></div>
+                    <div class="bn-donut-wrap">
+                        <div class="bn-donut"><canvas id="cTasks"></canvas><div class="bn-donut-c"><b id="tasksTotal">—</b><span>Tasks</span></div><div class="bn-empty"><i class="ti ti-chart-donut"></i>No tasks</div></div>
+                        <div class="bn-leglist" id="lTasks"></div>
+                    </div>
+                </div>
+                <div class="bn-card bn-chart bn-reveal" style="--d:.08s">
+                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#d97706"><i class="ti ti-receipt"></i></span><span>Expenses by status<small>Claim amount in period</small></span></span><span class="bn-badge" data-badge></span></div>
+                    <div class="bn-canvas"><canvas id="cExpenses"></canvas><div class="bn-empty"><i class="ti ti-chart-bar"></i>No expenses in this period</div></div>
+                </div>
+            </div>
+        </div>
+
+        {{-- ================= SERVICE ================= --}}
+        <div class="bn-panel" id="panel-service">
+            <div class="bn-hero cyan bn-reveal">
+                <span class="bn-orb"></span>
+                <div class="bn-hero-main">
+                    <div class="bn-eyebrow"><span class="dot"></span>Blueneba · Service &amp; Complaints</div>
+                    <div class="bn-hero-big"><b data-h="service.new">—</b><span class="bn-growth" data-growth="service" data-invert="1"></span></div>
+                    <p>Complaints registered in the selected period</p>
+                    <svg class="bn-spark" data-spark="service.trend" viewBox="0 0 600 80" preserveAspectRatio="none"></svg>
+                </div>
+                <div class="bn-hero-stat">
+                    <div class="bn-htile"><span class="lbl">Open now</span><i class="ti ti-alert-circle ic"></i><b data-h="service.open">—</b><small>open + pending</small></div>
+                    <div class="bn-htile"><span class="lbl">Resolved</span><i class="ti ti-circle-check ic"></i><b data-h="service.resolved">—</b><small>work done / completed / closed</small></div>
+                    <div class="bn-htile"><span class="lbl">Resolution rate</span><i class="ti ti-percentage ic"></i><b data-h="service.resolution" data-fmt="pct">—</b><small>of period complaints</small></div>
+                    <div class="bn-htile"><span class="lbl">All time</span><i class="ti ti-archive ic"></i><b data-h="service.total">—</b><small>total complaints</small></div>
+                </div>
+            </div>
+
+            <div class="bn-slabel">Complaint Analysis</div>
+            <div class="bn-g21">
+                <div class="bn-card bn-chart bn-reveal">
+                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#0891b2"><i class="ti ti-chart-line"></i></span><span>Complaint inflow<small>Registered over time</small></span></span><span class="bn-badge" data-badge></span></div>
+                    <div class="bn-canvas tall"><canvas id="cCmpTrend"></canvas><div class="bn-empty"><i class="ti ti-chart-line"></i>No complaints in this period</div></div>
+                </div>
+                <div class="bn-card bn-chart bn-reveal" style="--d:.08s">
+                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#e11d48"><i class="ti ti-progress"></i></span><span>Status<small>Complaints in period</small></span></span></div>
+                    <div class="bn-donut-wrap" style="flex-direction:column">
+                        <div class="bn-donut"><canvas id="cCmpStatus"></canvas><div class="bn-donut-c"><b data-k="service.new">—</b><span>Complaints</span></div><div class="bn-empty"><i class="ti ti-chart-donut"></i>No data</div></div>
+                        <div class="bn-leglist" id="lCmpStatus" style="width:100%"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="bn-g2">
+                <div class="bn-card bn-chart bn-reveal">
+                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#7c3aed"><i class="ti ti-category"></i></span><span>By division<small>Complaints in period</small></span></span><span class="bn-badge" data-badge></span></div>
+                    <div class="bn-canvas"><canvas id="cCmpDivision"></canvas><div class="bn-empty"><i class="ti ti-chart-bar"></i>No data</div></div>
+                </div>
+                <div class="bn-card bn-chart bn-reveal" style="--d:.08s">
+                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#d97706"><i class="ti ti-tool"></i></span><span>By service type<small>Complaints in period</small></span></span><span class="bn-badge" data-badge></span></div>
+                    <div class="bn-canvas"><canvas id="cCmpType"></canvas><div class="bn-empty"><i class="ti ti-chart-bar"></i>No data</div></div>
+                </div>
+            </div>
+        </div>
+
     </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
 (function () {
-    // ---- Indian number formatting ----
-    function inr(n, money) {
-        n = Number(n) || 0;
-        if (money) {
-            if (n >= 1e7) return '₹' + (n / 1e7).toFixed(2) + ' Cr';
-            if (n >= 1e5) return '₹' + (n / 1e5).toFixed(2) + ' L';
-            return '₹' + Math.round(n).toLocaleString('en-IN');
-        }
-        return Math.round(n).toLocaleString('en-IN');
+    const root = document.getElementById('bnDash');
+    const PALETTE = ['#2563eb', '#16a34a', '#d97706', '#7c3aed', '#0891b2', '#e11d48', '#0d9488', '#64748b', '#db2777', '#65a30d'];
+    const state = { period: 'MTD', tab: 'sales', data: null, charts: {}, rendered: {} };
+
+    /* ---------- formatting ---------- */
+    const num = n => Math.round(Number(n) || 0).toLocaleString('en-IN');
+    function money(n) {
+        n = Number(n) || 0; const a = Math.abs(n);
+        if (a >= 1e7) return '₹' + (n / 1e7).toFixed(2) + ' Cr';
+        if (a >= 1e5) return '₹' + (n / 1e5).toFixed(2) + ' L';
+        if (a >= 1e3) return '₹' + (n / 1e3).toFixed(1) + ' K';
+        return '₹' + Math.round(n).toLocaleString('en-IN');
+    }
+    const fmt = (v, f) => f === 'money' ? money(v) : f === 'pct' ? (Number(v) || 0).toFixed(0) + '%' : num(v);
+    const get = (o, path) => path.split('.').reduce((a, k) => (a == null ? undefined : a[k]), o);
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    /* ---------- count-up ---------- */
+    function countUp(el, target, f) {
+        target = Number(target) || 0;
+        const dur = 1100, start = performance.now();
+        cancelAnimationFrame(el._raf);
+        const step = now => {
+            const p = Math.min((now - start) / dur, 1), e = 1 - Math.pow(1 - p, 3);
+            el.textContent = fmt(target * e, f);
+            if (p < 1) el._raf = requestAnimationFrame(step);
+        };
+        el._raf = requestAnimationFrame(step);
     }
 
-    // ---- Count-up animation for KPI values ----
-    document.querySelectorAll('.hd-val[data-count]').forEach(function (el, i) {
-        var target = parseFloat(el.dataset.count) || 0, money = el.dataset.money === '1';
-        var dur = 1400, start = null, delay = 150 + i * 60;
-        setTimeout(function () {
-            function step(ts) {
-                if (!start) start = ts;
-                var p = Math.min((ts - start) / dur, 1), eased = 1 - Math.pow(1 - p, 3);
-                el.textContent = inr(target * eased, money);
-                if (p < 1) requestAnimationFrame(step);
-            }
-            requestAnimationFrame(step);
-        }, delay);
+    /* ---------- sliding ink for tabs / segments ---------- */
+    function moveInk(wrap) {
+        const ink = wrap.querySelector('.bn-ink'), act = wrap.querySelector('.active');
+        if (!ink || !act) return;
+        ink.style.width = act.offsetWidth + 'px';
+        ink.style.transform = 'translateX(' + act.offsetLeft + 'px)';
+    }
+
+    /* ---------- reveal on scroll ---------- */
+    const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    }), { threshold: .08 }) : null;
+    function reveal(panel) {
+        panel.querySelectorAll('.bn-reveal').forEach(el => { el.classList.remove('in'); io ? io.observe(el) : el.classList.add('in'); });
+    }
+
+    /* ---------- card hover spotlight ---------- */
+    root.addEventListener('mousemove', e => {
+        const c = e.target.closest('.bn-card'); if (!c) return;
+        const r = c.getBoundingClientRect();
+        c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px');
     });
-    setTimeout(function () {
-        document.querySelectorAll('.hd-progress span').forEach(function (s) { s.style.width = s.dataset.width + '%'; });
-    }, 500);
 
-    if (typeof Chart === 'undefined') return;
-
-    var charts = @json($charts);
-    var palette = ['#4f7fd9', '#22c55e', '#f59e0b', '#a855f7', '#06b6d4', '#f43f5e', '#14b8a6', '#64748b'];
-    Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
-    Chart.defaults.color = '#6b7590';
-    Chart.defaults.plugins.legend.labels.usePointStyle = true;
-    Chart.defaults.animation.duration = 1400;
-
-    function empty(id, d) {
-        var total = (d.data || []).reduce(function (a, b) { return a + Number(b); }, 0);
-        if (total > 0) return false;
-        var c = document.getElementById(id).parentNode;
-        c.insertAdjacentHTML('beforeend', '<div class="hd-empty">No data available</div>');
-        return true;
+    /* ---------- chart helpers ---------- */
+    if (window.Chart) {
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.font.size = 11;
+        Chart.defaults.color = '#94a3b8';
+        Chart.defaults.plugins.tooltip.backgroundColor = '#0b1324';
+        Chart.defaults.plugins.tooltip.padding = 10;
+        Chart.defaults.plugins.tooltip.cornerRadius = 10;
+        Chart.defaults.plugins.tooltip.titleFont = { weight: '600' };
     }
-    var grid = { color: '#eef1f8' };
-
-    // Orders trend (gradient area line)
-    if (!empty('hdOrders', charts.orders)) {
-        var ctx = document.getElementById('hdOrders').getContext('2d');
-        var g = ctx.createLinearGradient(0, 0, 0, 280);
-        g.addColorStop(0, 'rgba(79,127,217,.35)'); g.addColorStop(1, 'rgba(79,127,217,0)');
-        new Chart(ctx, {
-            type: 'line',
-            data: { labels: charts.orders.labels, datasets: [{ label: 'Order Value', data: charts.orders.data,
-                borderColor: '#3b4a8f', backgroundColor: g, fill: true, tension: .4, borderWidth: 3,
-                pointBackgroundColor: '#fff', pointBorderColor: '#3b4a8f', pointBorderWidth: 2, pointRadius: 4, pointHoverRadius: 7 }] },
-            options: { maintainAspectRatio: false, plugins: { legend: { display: false },
-                    tooltip: { callbacks: { label: function (c) { return ' ' + inr(c.parsed.y, true); } } } },
-                scales: { y: { grid: grid, ticks: { callback: function (v) { return inr(v, true); } } }, x: { grid: { display: false } } } }
-        });
+    const grid = { color: '#eef2f7', drawTicks: false };
+    const hasData = arr => (arr || []).some(v => Number(v) > 0);
+    function box(id) { return document.getElementById(id).parentElement; }
+    function toggleEmpty(id, empty) {
+        const b = box(id), e = b.querySelector('.bn-empty');
+        if (e) e.classList.toggle('show', empty);
+        document.getElementById(id).style.visibility = empty ? 'hidden' : 'visible';
     }
+    function make(id, cfg, values) {
+        if (state.charts[id]) { state.charts[id].destroy(); delete state.charts[id]; }
+        const empty = !hasData(values);
+        toggleEmpty(id, empty);
+        if (empty || !window.Chart) return;
+        state.charts[id] = new Chart(document.getElementById(id), cfg);
+    }
+    function gradient(ctx, color) {
+        const g = ctx.createLinearGradient(0, 0, 0, 320);
+        g.addColorStop(0, color + '55'); g.addColorStop(1, color + '00'); return g;
+    }
+    function moneyAxis() { return { grid, border: { display: false }, beginAtZero: true, ticks: { padding: 8, callback: v => money(v) } }; }
+    function countAxis() { return { grid, border: { display: false }, beginAtZero: true, ticks: { padding: 8, precision: 0 } }; }
 
-    function doughnut(id, d) {
-        if (empty(id, d)) return;
-        new Chart(document.getElementById(id), {
+    function donut(id, legendId, rows, isMoney) {
+        rows = (rows || []).filter(r => Number(r.value) > 0);
+        const vals = rows.map(r => Number(r.value)), total = vals.reduce((a, b) => a + b, 0);
+        make(id, {
             type: 'doughnut',
-            data: { labels: d.labels, datasets: [{ data: d.data, backgroundColor: palette, borderWidth: 3, borderColor: '#fff', hoverOffset: 10 }] },
-            options: { maintainAspectRatio: false, cutout: '65%', animation: { animateRotate: true, animateScale: true },
-                plugins: { legend: { position: 'bottom' } } }
-        });
+            data: { labels: rows.map(r => r.name), datasets: [{ data: vals, backgroundColor: PALETTE, borderColor: '#fff', borderWidth: 3, hoverOffset: 8 }] },
+            options: { maintainAspectRatio: false, cutout: '72%', animation: { animateRotate: true, animateScale: true, duration: 1200 },
+                plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ' ' + c.label + ': ' + (isMoney ? money(c.parsed) : num(c.parsed)) } } } }
+        }, vals);
+        const lg = document.getElementById(legendId);
+        if (lg) lg.innerHTML = rows.map((r, i) => `<div class="bn-legrow" style="--i:${i}"><span class="sq" style="background:${PALETTE[i % PALETTE.length]}"></span><span class="nm" title="${esc(r.name)}">${esc(r.name)}</span><span class="vl">${isMoney ? money(r.value) : num(r.value)}</span><span class="pc">${total ? Math.round(r.value / total * 100) : 0}%</span></div>`).join('');
     }
-    function bar(id, d, color, horizontal) {
-        if (empty(id, d)) return;
-        new Chart(document.getElementById(id), {
+    function hbar(id, rows, color, isMoney) {
+        rows = rows || [];
+        const vals = rows.map(r => Number(r.value));
+        make(id, {
             type: 'bar',
-            data: { labels: d.labels, datasets: [{ data: d.data, backgroundColor: color || palette, borderRadius: 8, maxBarThickness: 34 }] },
-            options: { maintainAspectRatio: false, indexAxis: horizontal ? 'y' : 'x', plugins: { legend: { display: false } },
-                scales: { y: { grid: horizontal ? { display: false } : grid, beginAtZero: true, ticks: { precision: 0 } },
-                          x: { grid: horizontal ? grid : { display: false }, beginAtZero: true, ticks: { precision: 0 } } } }
-        });
+            data: { labels: rows.map(r => r.name), datasets: [{ data: vals, backgroundColor: color || PALETTE, borderRadius: 6, borderSkipped: false, maxBarThickness: 22 }] },
+            options: { indexAxis: 'y', maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ' ' + (isMoney ? money(c.parsed.x) : num(c.parsed.x)) } } },
+                scales: { x: isMoney ? moneyAxis() : countAxis(), y: { grid: { display: false }, border: { display: false }, ticks: { callback(v) { const l = this.getLabelForValue(v); return l.length > 22 ? l.slice(0, 21) + '…' : l; } } } } }
+        }, vals);
+    }
+    function leaderboard(elId, rows, opts) {
+        const el = document.getElementById(elId); rows = rows || [];
+        if (!rows.length) { el.innerHTML = '<div class="bn-empty show" style="position:relative;min-height:160px"><i class="ti ti-mood-empty"></i>No data for this period</div>'; return; }
+        const max = Math.max(...rows.map(r => Number(r.value) || 0)) || 1;
+        el.innerHTML = rows.map((r, i) => `
+            <div class="bn-lbrow" style="--i:${i}">
+                <span class="bn-rank ${i < 3 ? 'r' + (i + 1) : ''}">${i + 1}</span>
+                <div class="bn-lbmain">
+                    <div class="bn-lbhead"><span class="bn-lbname" title="${esc(r.name)}">${esc(r.name || '—')}</span><span class="bn-lbval">${opts.money ? money(r.value) : num(r.value)}</span></div>
+                    <div class="bn-lbmeta"><span>${opts.meta ? opts.meta(r) : ''}</span></div>
+                    <div class="bn-lbtrack"><div class="bn-lbfill" style="--w:${Math.max(3, (Number(r.value) || 0) / max * 100)}%"></div></div>
+                </div>
+            </div>`).join('');
+    }
+    function feed(elId, rows) {
+        const el = document.getElementById(elId); rows = rows || [];
+        if (!rows.length) { el.innerHTML = '<div class="bn-empty show" style="position:relative;min-height:160px"><i class="ti ti-mood-empty"></i>No leads yet</div>'; return; }
+        el.innerHTML = rows.map((r, i) => `
+            <div class="bn-lbrow" style="--i:${i}">
+                <span class="bn-av" style="background:${PALETTE[i % PALETTE.length]}">${esc((r.name || 'L').charAt(0).toUpperCase())}</span>
+                <div class="bn-lbmain"><div class="bn-lbname">${esc(r.name)}</div><div class="bn-lbmeta" style="margin:2px 0 0"><span>${esc(r.meta)}</span></div></div>
+            </div>`).join('');
     }
 
-    doughnut('hdLeads', charts.leads);
-    bar('hdAttendance', charts.attendance, '#a855f7');
-    bar('hdComplaints', charts.complaints, ['#94a3b8', '#f59e0b', '#06b6d4', '#22c55e', '#3b4a8f', '#f43f5e']);
-    doughnut('hdTasks', charts.tasks);
-    bar('hdCustomers', charts.customers, palette, true);
+    /* ---------- sparkline in hero ---------- */
+    function spark(svg, series) {
+        const d = (series && series.data) || [];
+        if (d.length < 2 || !hasData(d)) { svg.innerHTML = ''; return; }
+        const max = Math.max(...d), W = 600, H = 70;
+        const pts = d.map((v, i) => [i / (d.length - 1) * W, H - (v / max) * (H - 8) + 2]);
+        let path = 'M' + pts[0].join(',');
+        for (let i = 1; i < pts.length; i++) {
+            const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], cx = (x0 + x1) / 2;
+            path += ` C${cx},${y0} ${cx},${y1} ${x1},${y1}`;
+        }
+        const gid = 'g' + Math.random().toString(36).slice(2, 8);
+        svg.innerHTML = `<defs><linearGradient id="${gid}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".35"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>
+            <path d="${path} L${W},80 L0,80 Z" fill="url(#${gid})"/><path d="${path}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>`;
+        svg.classList.remove('play'); void svg.offsetWidth; svg.classList.add('play');
+    }
+
+    /* ---------- generic bindings ---------- */
+    function growthHtml(g, invert) {
+        if (g === null || g === undefined) return { cls: '', html: '<i class="ti ti-minus"></i>No previous data' };
+        const up = g >= 0, good = invert ? !up : up;
+        return { cls: good ? 'up' : 'down', html: `<i class="ti ti-trending-${up ? 'up' : 'down'}"></i><b>${up ? '+' : ''}${g}%</b><span class="ly">vs prev. period</span>` };
+    }
+    function bindCommon(panel, d) {
+        panel.querySelectorAll('[data-k],[data-h]').forEach(el => {
+            const v = get(d, el.dataset.k || el.dataset.h);
+            if (v !== undefined) countUp(el, v, el.dataset.fmt);
+        });
+        panel.querySelectorAll('[data-growth]').forEach(el => {
+            const g = growthHtml(get(d, el.dataset.growth + '.growth'), el.dataset.invert);
+            el.className = 'bn-growth ' + g.cls; el.innerHTML = g.html;
+        });
+        panel.querySelectorAll('[data-pill]').forEach(el => {
+            const g = growthHtml(get(d, el.dataset.pill + '.growth'));
+            el.className = 'bn-pill ' + g.cls; el.innerHTML = g.html.replace('<span class="ly">vs prev. period</span>', ' vs prev.');
+        });
+        panel.querySelectorAll('[data-ring]').forEach(el => {
+            const p = Math.max(0, Math.min(100, Number(get(d, el.dataset.ring)) || 0));
+            el.style.strokeDashoffset = 182.2 * (1 - p / 100);
+        });
+        panel.querySelectorAll('[data-spark]').forEach(el => spark(el, get(d, el.dataset.spark)));
+        panel.querySelectorAll('[data-badge]').forEach(el => el.textContent = state.periodLabel || '');
+    }
+
+    /* ---------- per-tab renderers (charts drawn when tab is visible) ---------- */
+    const render = {
+        sales(d) {
+            const s = d.sales, pr = s.primary, se = s.secondary;
+            const share = s.customers.total ? Math.min(100, se.buyers / s.customers.total * 100) : 0;
+            document.querySelector('[data-bar="buyersShare"]').style.width = share + '%';
+
+            const ctx = document.getElementById('cSalesTrend').getContext('2d');
+            make('cSalesTrend', {
+                type: 'line',
+                data: { labels: pr.trend.labels.length ? pr.trend.labels : se.trend.labels, datasets: [
+                    { label: 'Primary', data: pr.trend.data, borderColor: '#2563eb', backgroundColor: gradient(ctx, '#2563eb'), fill: true, tension: .4, borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 6 },
+                    { label: 'Secondary', data: se.trend.data, borderColor: '#16a34a', backgroundColor: gradient(ctx, '#16a34a'), fill: true, tension: .4, borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 6 }
+                ] },
+                options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+                    plugins: { legend: { position: 'top', align: 'end', labels: { usePointStyle: true, boxWidth: 8 } }, tooltip: { callbacks: { label: c => ' ' + c.dataset.label + ': ' + money(c.parsed.y) } } },
+                    scales: { y: moneyAxis(), x: { grid: { display: false }, border: { display: false }, ticks: { maxTicksLimit: 12 } } } }
+            }, [...pr.trend.data, ...se.trend.data]);
+
+            donut('cDivision', 'lDivision', pr.divisions, true);
+            hbar('cBranch', pr.branches, '#2563eb', true);
+            donut('cCustType', 'lCustType', s.customers.by_type, false);
+            leaderboard('lbDealers', pr.dealers_top, { money: true, meta: r => esc(r.meta || '') });
+            leaderboard('lbPerformers', se.performers, { money: true, meta: r => num(r.meta) + ' orders' });
+            leaderboard('lbProducts', pr.products_top, { money: true, meta: r => num(r.qty) + ' units' });
+        },
+        leads(d) {
+            const l = d.leads;
+            make('cLeadTrend', {
+                type: 'bar',
+                data: { labels: l.trend.labels, datasets: [{ label: 'Leads', data: l.trend.data, backgroundColor: '#f59e0b', hoverBackgroundColor: '#d97706', borderRadius: 6, maxBarThickness: 26 }] },
+                options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: countAxis(), x: { grid: { display: false }, border: { display: false }, ticks: { maxTicksLimit: 15 } } } }
+            }, l.trend.data);
+            donut('cLeadStatus', 'lLeadStatus', l.by_status, false);
+            hbar('cLeadSource', l.by_source, '#0891b2', false);
+            leaderboard('lbOwners', l.owners, { meta: r => num(r.meta) + ' converted' });
+            feed('lbRecentLeads', l.recent);
+        },
+        team(d) {
+            const t = d.team;
+            make('cAttendance', {
+                type: 'bar',
+                data: { labels: t.att_trend.labels, datasets: [
+                    { type: 'bar', label: 'Present', data: t.att_trend.data, backgroundColor: '#a78bfa', hoverBackgroundColor: '#7c3aed', borderRadius: 6, maxBarThickness: 22, yAxisID: 'y' },
+                    { type: 'line', label: 'Check-ins', data: t.chk_trend.data, borderColor: '#0891b2', backgroundColor: '#0891b2', tension: .4, borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 5, yAxisID: 'y1' }
+                ] },
+                options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+                    plugins: { legend: { position: 'top', align: 'end', labels: { usePointStyle: true, boxWidth: 8 } } },
+                    scales: { y: countAxis(), y1: Object.assign(countAxis(), { position: 'right', grid: { display: false } }), x: { grid: { display: false }, border: { display: false }, ticks: { maxTicksLimit: 15 } } } }
+            }, [...t.att_trend.data, ...t.chk_trend.data]);
+            leaderboard('lbVisitors', t.visitors, { meta: r => num(r.meta) + ' unique customers' });
+            const tt = (t.tasks_by_status || []).reduce((a, r) => a + Number(r.value), 0);
+            countUp(document.getElementById('tasksTotal'), tt);
+            donut('cTasks', 'lTasks', t.tasks_by_status, false);
+            make('cExpenses', {
+                type: 'bar',
+                data: { labels: t.expenses.by_status.map(r => r.name), datasets: [{ data: t.expenses.by_status.map(r => r.value), backgroundColor: ['#f59e0b', '#16a34a', '#e11d48', '#2563eb'], borderRadius: 8, maxBarThickness: 46 }] },
+                options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ' ' + money(c.parsed.y) } } },
+                    scales: { y: moneyAxis(), x: { grid: { display: false }, border: { display: false } } } }
+            }, t.expenses.by_status.map(r => r.value));
+        },
+        service(d) {
+            const s = d.service;
+            const ctx = document.getElementById('cCmpTrend').getContext('2d');
+            make('cCmpTrend', {
+                type: 'line',
+                data: { labels: s.trend.labels, datasets: [{ label: 'Complaints', data: s.trend.data, borderColor: '#0891b2', backgroundColor: gradient(ctx, '#0891b2'), fill: true, tension: .4, borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 6 }] },
+                options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { display: false } },
+                    scales: { y: countAxis(), x: { grid: { display: false }, border: { display: false }, ticks: { maxTicksLimit: 15 } } } }
+            }, s.trend.data);
+            donut('cCmpStatus', 'lCmpStatus', s.by_status, false);
+            hbar('cCmpDivision', s.by_division, '#7c3aed', false);
+            hbar('cCmpType', s.by_type, '#d97706', false);
+        }
+    };
+
+    function renderTab(tab) {
+        if (!state.data) return;
+        const panel = document.getElementById('panel-' + tab);
+        bindCommon(panel, state.data);
+        try { render[tab](state.data); } catch (e) { console.error('Dashboard render failed', tab, e); }
+        state.rendered[tab] = true;
+    }
+
+    /* ---------- loading ---------- */
+    const bar = document.getElementById('bnLoadbar'), errBox = document.getElementById('bnError'), refreshBtn = document.getElementById('bnRefresh');
+    let loadedAt = null;
+    function load() {
+        root.classList.add('is-loading'); refreshBtn.classList.add('spin'); errBox.style.display = 'none';
+        bar.style.opacity = 1; bar.style.width = '35%'; setTimeout(() => bar.style.width = '70%', 300);
+        const p = new URLSearchParams({ period: state.period });
+        if (state.period === 'CUSTOM') { p.set('from', document.getElementById('bnFrom').value); p.set('to', document.getElementById('bnTo').value); }
+        fetch(root.dataset.url + '?' + p, { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' })
+            .then(r => { if (!r.ok) throw new Error('Server returned ' + r.status); return r.json(); })
+            .then(d => {
+                state.data = d; state.rendered = {}; state.periodLabel = d.period.label;
+                document.getElementById('bnPeriodTag').textContent = d.period.label;
+                root.classList.remove('is-loading');
+                renderTab(state.tab);
+                loadedAt = Date.now(); tick();
+            })
+            .catch(e => { root.classList.remove('is-loading'); errBox.textContent = 'Could not load dashboard data (' + e.message + '). Please refresh.'; errBox.style.display = 'block'; })
+            .finally(() => { refreshBtn.classList.remove('spin'); bar.style.width = '100%'; setTimeout(() => { bar.style.opacity = 0; setTimeout(() => bar.style.width = 0, 400); }, 250); });
+    }
+    function tick() {
+        if (!loadedAt) return;
+        const s = Math.round((Date.now() - loadedAt) / 1000);
+        document.getElementById('bnUpdated').textContent = s < 10 ? 'just now' : s < 60 ? s + 's ago' : Math.floor(s / 60) + ' min ago';
+    }
+    setInterval(tick, 15000);
+
+    /* ---------- events ---------- */
+    const tabs = document.getElementById('bnTabs'), seg = document.getElementById('bnPeriod');
+    tabs.addEventListener('click', e => {
+        const b = e.target.closest('.bn-tab'); if (!b || b.classList.contains('active')) return;
+        tabs.querySelectorAll('.bn-tab').forEach(x => x.classList.toggle('active', x === b)); moveInk(tabs);
+        state.tab = b.dataset.tab;
+        document.querySelectorAll('.bn-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + state.tab));
+        reveal(document.getElementById('panel-' + state.tab));
+        renderTab(state.tab);
+    });
+    seg.addEventListener('click', e => {
+        const b = e.target.closest('.bn-pbtn'); if (!b) return;
+        seg.querySelectorAll('.bn-pbtn').forEach(x => x.classList.toggle('active', x === b)); moveInk(seg);
+        document.getElementById('bnDates').classList.toggle('show', b.dataset.period === 'CUSTOM');
+        if (b.dataset.period === 'CUSTOM') { state.period = 'CUSTOM'; return; }
+        state.period = b.dataset.period; load();
+    });
+    document.getElementById('bnApply').addEventListener('click', () => { state.period = 'CUSTOM'; load(); });
+    refreshBtn.addEventListener('click', load);
+    window.addEventListener('resize', () => { moveInk(tabs); moveInk(seg); });
+
+    const h = new Date().getHours();
+    document.getElementById('bnHello').textContent = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+
+    requestAnimationFrame(() => { tabs.classList.add('has-ink'); seg.classList.add('has-ink'); moveInk(tabs); moveInk(seg); });
+    reveal(document.getElementById('panel-sales'));
+    load();
 })();
 </script>
 </x-app-layout>

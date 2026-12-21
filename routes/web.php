@@ -165,6 +165,7 @@ Route::group(['middleware' => ['auth']], function () {
     });
     // Power BI dashboards disabled - show Coming Soon
     Route::get('/home-dashboard', [HomeDashboardController::class, 'index'])->name('home-dashboard');
+    Route::get('/home-dashboard/data', [HomeDashboardController::class, 'data'])->name('home-dashboard.data');
     Route::get('/dashboard-coming-soon', function () {
         return view('work_in_progress');
     });
