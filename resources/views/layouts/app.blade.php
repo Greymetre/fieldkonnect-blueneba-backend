@@ -750,6 +750,7 @@
    </style>
    <link href="{{ url('/').'/'.asset('assets/css/sidebar-premium.css?v=' . now()->timestamp) }}" rel="stylesheet" />
    <link href="{{ url('/').'/'.asset('assets/css/header-premium.css?v=' . now()->timestamp) }}" rel="stylesheet" />
+   <link href="{{ url('/').'/'.asset('assets/css/listing-premium.css?v=' . now()->timestamp) }}" rel="stylesheet" />
    <!-- Scripts -->
 </head>
 
