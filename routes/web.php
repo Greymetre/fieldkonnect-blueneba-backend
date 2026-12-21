@@ -15,6 +15,7 @@ use App\Http\Controllers\CouponsController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\CustomerTypeController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\HomeDashboardController;
 use App\Http\Controllers\DistrictController;
 use App\Http\Controllers\FieldController;
 use App\Http\Controllers\FirmTypeController;
@@ -163,6 +164,7 @@ Route::group(['middleware' => ['auth']], function () {
         return view('work_in_progress');
     });
     // Power BI dashboards disabled - show Coming Soon
+    Route::get('/home-dashboard', [HomeDashboardController::class, 'index'])->name('home-dashboard');
     Route::get('/dashboard-coming-soon', function () {
         return view('work_in_progress');
     });

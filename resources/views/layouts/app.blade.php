@@ -794,8 +794,8 @@
                   </a>
                   </li>--}}
 
-                  <li class="nav-link hide_icon {{ request()->is('dashboard-coming-soon') ? 'active' : '' }}">
-                     <a class="collapsed hoveradd" href="{{ url('dashboard-coming-soon') }}">
+                  <li class="nav-link hide_icon {{ request()->is('home-dashboard') ? 'active' : '' }}">
+                     <a class="collapsed hoveradd" href="{{ url('home-dashboard') }}">
                         <i class="material-icons icon">diversity_3</i>
                         <span> {!! trans('panel.sidemenu.dashboard') !!}</span>
                         <div class="d-none mobile_hide">{!! trans('panel.sidemenu.dashboard') !!}</div>
