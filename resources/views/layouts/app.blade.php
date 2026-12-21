@@ -794,44 +794,12 @@
                   </a>
                   </li>--}}
 
-                  <li class="nav-link {{ request()->is('sales_summary_dashboard*') || request()->is('dealer_dashboard') ? 'active' : '' }}">
-                     <a class="collapsed hoveradd" data-toggle="collapse" href="#dashMenu" aria-expanded="false">
+                  <li class="nav-link hide_icon {{ request()->is('dashboard-coming-soon') ? 'active' : '' }}">
+                     <a class="collapsed hoveradd" href="{{ url('dashboard-coming-soon') }}">
                         <i class="material-icons icon">diversity_3</i>
-                        <span> {!! trans('panel.sidemenu.dashboard') !!}
-                        </span>
+                        <span> {!! trans('panel.sidemenu.dashboard') !!}</span>
                         <div class="d-none mobile_hide">{!! trans('panel.sidemenu.dashboard') !!}</div>
                      </a>
-                     <div class="collapse" id="dashMenu" style="">
-                        <ul class="navd">
-                           @if(auth()->user()->can(['dealer_dashboard']))
-                           <li class="nav-link-btn {{ request()->is('dealer_dashboard*') ? 'active' : '' }}">
-                              <a class="hoveradd2" href="{{ url('dealer_dashboard') }}">
-                                 <i class="material-icons icon">transcribe</i>
-                                 <span>Dealer Dashboard</span>
-                                 <div class="d-none mobile_hide">Dealer Dashboard</div>
-                              </a>
-                           </li>
-                           @endif
-                           @if(auth()->user()->can(['sales_summary_dashboard']))
-                           <li class="nav-link-btn {{ request()->is('sales_summary_dashboard*') ? 'active' : '' }}">
-                              <a class="hoveradd2" href="{{ url('sales_summary_dashboard') }}">
-                                 <i class="material-icons icon">transcribe</i>
-                                 <span>Sales</span>
-                                 <div class="d-none mobile_hide">Sales</div>
-                              </a>
-                           </li>
-                           @endif
-                           @if(auth()->user()->can(['employee_expense_report_dasboard']))
-                           <li class="nav-link-btn {{ request()->is('employee_expense_report*') ? 'active' : '' }}">
-                              <a class="hoveradd2" href="{{ url('employee_expense_report') }}">
-                                 <i class="material-icons icon">transcribe</i>
-                                 <span>Employee Related Expenses</span>
-                                 <div class="d-none mobile_hide">Employee Related Expenses</div>
-                              </a>
-                           </li>
-                           @endif
-                        </ul>
-                     </div>
                   </li>
                   @endif
                   @if(auth()->user()->can(['lead_management_access']))

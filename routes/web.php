@@ -162,15 +162,15 @@ Route::group(['middleware' => ['auth']], function () {
         abort_if(Gate::denies('dealer_account_statement'), Response::HTTP_FORBIDDEN, '403 Forbidden');
         return view('work_in_progress');
     });
+    // Power BI dashboards disabled - show Coming Soon
+    Route::get('/dashboard-coming-soon', function () {
+        return view('work_in_progress');
+    });
     Route::get('/sales_summary_dashboard', function () {
-        abort_if(Gate::denies('sales_summary_dashboard'), Response::HTTP_FORBIDDEN, '403 Forbidden');
-        $url = PowerBiSetting::where('key', 'sales')->first()->value;
-        return view('dashboard.sales_summary_dashboard', compact('url'));
+        return view('work_in_progress');
     });
     Route::get('/employee_expense_report', function () {
-        abort_if(Gate::denies('employee_expense_report_dasboard'), Response::HTTP_FORBIDDEN, '403 Forbidden');
-        $url = PowerBiSetting::where('key', 'employee_expense')->first()->value;
-        return view('dashboard.employee_expense_report', compact('url'));
+        return view('work_in_progress');
     });
 
     //Lead Management
