@@ -844,3 +844,158 @@ html body .main-panel .gap-3 { gap: 1rem; }
         justify-content: center;
     }
 }
+
+/* =====================================================================
+   Blueneba additions
+   ===================================================================== */
+
+/* newdesign.css makes the navbar sticky (it takes its own space), so the
+   theme's extra top margin only leaves an empty band above every card. */
+html body .main-panel > .content {
+    margin-top: 0 !important;
+    padding-top: 20px !important;
+}
+
+/* no sort arrow on the checkbox / blank first column */
+html body .main-panel table.dataTable thead th:empty::before,
+html body .main-panel table.dataTable thead th:empty::after,
+html body .main-panel table.dataTable thead th:has(> input[type="checkbox"])::before,
+html body .main-panel table.dataTable thead th:has(> input[type="checkbox"])::after {
+    display: none !important;
+}
+
+/* ---- count badge next to the title (Leads / Lead Contacts …) ---- */
+html body .main-panel .card-header-icon .card-title span.brig {
+    display: inline-flex;
+    align-items: center;
+    height: 24px;
+    padding: 0 10px;
+    margin-left: 8px;
+    border-radius: 20px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--lp-primary);
+    background: #eef4ff;
+    border: 1px solid #dbe6f7;
+    vertical-align: middle;
+}
+html body .main-panel .card-header-icon .card-title span.brig:empty { display: none; }
+
+/* ---- "search + actions" header used by the lead screens ---- */
+html body .main-panel .card-header-icon .card-title > span:has(> .pream_entry) { display: block; }
+html body .main-panel .card-header-icon .pream_entry {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 14px;
+}
+html body .main-panel .pream_entry .search { flex: 1 1 320px; max-width: 520px; width: auto; }
+html body .main-panel .pream_entry .search_inner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--lp-field);
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: none;
+    transition: border-color .15s, box-shadow .15s;
+}
+html body .main-panel .pream_entry .search_inner:focus-within { border-color: #8fb0e0; box-shadow: var(--lp-ring); }
+html body .main-panel .pream_entry .search_inner button { display: inline-flex; align-items: center; padding: 0; height: auto !important; box-shadow: none !important; }
+html body .main-panel .pream_entry .search_inner button img { width: 16px; height: 16px; opacity: .55; }
+html body .main-panel .pream_entry .search_inner input.searchbox {
+    flex: 1;
+    width: auto !important;
+    min-width: 0;
+    height: 100%;
+    background: transparent;
+    color: var(--lp-ink);
+    font-size: 13px;
+}
+
+html body .main-panel .pream_entry .both_btn {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+}
+html body .main-panel .pream_entry .both_btn > *,
+html body .main-panel .pream_entry .both_btn .btn {
+    float: none !important;
+    margin: 0 !important;
+}
+html body .main-panel .pream_entry .both_btn form,
+html body .main-panel .pream_entry .both_btn .input-group {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+    width: auto;
+    margin: 0;
+}
+html body .main-panel .pream_entry .both_btn .fileinput,
+html body .main-panel .pream_entry .both_btn .input-group-append,
+html body .main-panel .pream_entry .both_btn .form-group { margin: 0 !important; padding: 0; }
+html body .main-panel .pream_entry .both_btn #checkbox_option:not([style*="none"]) { display: flex !important; width: auto; }
+
+/* button order: tools · export · primary action last */
+html body .main-panel .pream_entry .both_btn > .exportbtn { order: 8; }
+html body .main-panel .pream_entry .both_btn > .btn-primary:not(.exportbtn) { order: 9; }
+
+html body .main-panel .pream_entry .btn-icon-split .icon,
+html body .main-panel .pream_entry .btn-icon-split .text { display: inline-flex; align-items: center; background: transparent; padding: 0; }
+html body .main-panel .pream_entry .btn-icon-split .icon i { color: inherit !important; }
+
+/* export = secondary (outline) */
+html body .main-panel .pream_entry a.exportbtn {
+    background: #fff !important;
+    color: var(--lp-primary) !important;
+    border: 1px solid var(--lp-field) !important;
+    box-shadow: none !important;
+}
+html body .main-panel .pream_entry a.exportbtn i.material-icons { color: var(--lp-primary) !important; }
+html body .main-panel .pream_entry a.exportbtn:hover { background: var(--lp-hover) !important; border-color: #c3d3ea !important; }
+
+/* ---- Sort / Filter toolbar above the table ---- */
+html body .main-panel .card-body > .well {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+html body .main-panel button.sort_btns {
+    height: 38px;
+    padding: 0 14px !important;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 10px !important;
+    border: 1px solid var(--lp-field) !important;
+    background: #fff !important;
+    color: var(--lp-text) !important;
+    box-shadow: none !important;
+    font-family: 'Poppins', sans-serif;
+    font-size: 12.5px;
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: 0;
+    transition: border-color .15s, background-color .15s, box-shadow .15s;
+}
+html body .main-panel button.sort_btns img { width: 15px; height: 15px; opacity: .65; }
+html body .main-panel button.sort_btns.filter_btn { background: var(--lp-head) !important; }
+html body .main-panel button.sort_btns:hover,
+html body .main-panel button.sort_btns[aria-expanded="true"] { border-color: #8fb0e0 !important; box-shadow: var(--lp-ring) !important; }
+html body .main-panel .sort_btn .dropdown-menu { border-radius: 12px; border: 1px solid var(--lp-line); padding: 6px; box-shadow: 0 18px 36px -18px rgba(15, 23, 42, .35); }
+html body .main-panel .sort_btn .dropdown-menu .dropdown-item { border-radius: 8px; font-size: 13px; padding: 8px 10px; }
+
+@media (max-width: 991px) {
+    html body .main-panel .pream_entry .search { max-width: none; flex-basis: 100%; }
+    html body .main-panel .pream_entry .both_btn { justify-content: flex-start; }
+}

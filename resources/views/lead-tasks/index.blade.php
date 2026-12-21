@@ -171,7 +171,7 @@
 
                 <div class="search">
                   <div class="search_inner">
-                    <button type="button"> <img src="https://expertfromindia.in/bediya/public/assets/img/search.svg"></button>
+                    <button type="button"> <img src="{{ url('/').'/'.asset('assets/img/search.svg') }}"></button>
                     <input type="search" class="searchbox" placeholder="Search Tasks" id="search_lead">
                   </div>
                 </div>
