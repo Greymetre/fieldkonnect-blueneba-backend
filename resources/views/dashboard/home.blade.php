@@ -221,6 +221,25 @@
         .bn-donut-wrap { flex-direction: column; align-items: stretch; } .bn-donut { margin: 0 auto; }
     }
     @media (prefers-reduced-motion: reduce) { .bn-dash *, .bn-dash *::before, .bn-dash *::after { animation: none !important; transition: none !important; } .bn-reveal { opacity: 1; transform: none; } }
+
+    /* overview: jump cards, alerts */
+    .bn-jump { cursor: pointer; }
+    .bn-more { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: var(--tone); opacity: .75; transition: gap .3s var(--ease), opacity .3s; }
+    .bn-jump:hover .bn-more { gap: 8px; opacity: 1; }
+    .bn-alerts { display: flex; flex-direction: column; gap: 8px; }
+    .bn-alert { --tone: #2563eb; display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); text-decoration: none !important; color: var(--txt1); transition: transform .3s var(--ease), border-color .3s, box-shadow .3s; animation: bnUp .45s var(--ease) both; animation-delay: calc(var(--i) * 60ms + .15s); }
+    .bn-alert:hover { transform: translateX(4px); border-color: color-mix(in srgb, var(--tone) 35%, #e6eaf2); box-shadow: 0 10px 22px -14px var(--tone); color: var(--txt1); }
+    .bn-alert.red { --tone: #e11d48; } .bn-alert.amber { --tone: #d97706; } .bn-alert.purple { --tone: #7c3aed; } .bn-alert.cyan { --tone: #0891b2; } .bn-alert.blue { --tone: #2563eb; }
+    .bn-alert .ic { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; color: var(--tone); background: color-mix(in srgb, var(--tone) 12%, #fff); }
+    .bn-alert .tx { flex: 1; min-width: 0; font-size: 12px; font-weight: 600; color: var(--txt2); }
+    .bn-alert b { font-size: 18px; font-weight: 700; color: var(--tone); font-variant-numeric: tabular-nums; }
+    .bn-alert .go { color: var(--txt3); font-size: 16px; transition: transform .3s var(--ease); }
+    .bn-alert:hover .go { transform: translateX(3px); color: var(--tone); }
+    .bn-feed .bn-av i { font-size: 15px; }
+    .bn-age { width: 46px; height: 40px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; font-size: 14px; font-weight: 700; line-height: 1; color: #1d4ed8; background: #eff6ff; }
+    .bn-age small { font-size: 8.5px; font-weight: 700; text-transform: uppercase; margin-top: 2px; letter-spacing: .06em; }
+    .bn-age.late { color: #be123c; background: #fff1f2; }
+    .bn-tabs::-webkit-scrollbar { height: 0; }
 </style>
 
 @php
@@ -240,10 +259,12 @@
         <div class="bn-top">
             <div class="bn-tabs" id="bnTabs" role="tablist">
                 <span class="bn-ink"></span>
-                <button type="button" class="bn-tab active" data-tab="sales"><i class="ti ti-chart-line"></i>Sales</button>
+                <button type="button" class="bn-tab active" data-tab="overview"><i class="ti ti-layout-dashboard"></i>Overview</button>
                 <button type="button" class="bn-tab" data-tab="leads"><i class="ti ti-target-arrow"></i>Leads</button>
-                <button type="button" class="bn-tab" data-tab="team"><i class="ti ti-users"></i>Team &amp; Field</button>
-                <button type="button" class="bn-tab" data-tab="service"><i class="ti ti-tool"></i>Service</button>
+                <button type="button" class="bn-tab" data-tab="customers"><i class="ti ti-users-group"></i>Customers</button>
+                <button type="button" class="bn-tab" data-tab="employees"><i class="ti ti-id-badge-2"></i>Employees</button>
+                <button type="button" class="bn-tab" data-tab="complaints"><i class="ti ti-tool"></i>Complaints</button>
+                <button type="button" class="bn-tab" data-tab="process"><i class="ti ti-git-branch"></i>Process</button>
             </div>
             <div class="bn-filters">
                 <div class="bn-dates" id="bnDates">
@@ -278,92 +299,87 @@
         </div>
         <div class="bn-error" id="bnError"></div>
 
-        {{-- ================= SALES ================= --}}
-        <div class="bn-panel active" id="panel-sales">
+        {{-- ================= OVERVIEW ================= --}}
+        <div class="bn-panel active" id="panel-overview">
             <div class="bn-hero bn-reveal">
                 <span class="bn-orb"></span>
                 <div class="bn-hero-main">
-                    <div class="bn-eyebrow"><span class="dot"></span>Blueneba · Primary Sales</div>
-                    <div class="bn-hero-big"><b data-h="sales.primary.value" data-fmt="money">—</b><span class="bn-growth" data-growth="sales.primary"></span></div>
-                    <p>Invoiced sales (net amount) for the selected period</p>
-                    <svg class="bn-spark" data-spark="sales.primary.trend" viewBox="0 0 600 80" preserveAspectRatio="none"></svg>
+                    <div class="bn-eyebrow"><span class="dot"></span>Blueneba · Business Snapshot</div>
+                    <div class="bn-hero-big"><b data-h="leads.new">—</b><span class="bn-growth" data-growth="leads"></span></div>
+                    <p>New leads in the selected period · your team's pipeline at a glance</p>
+                    <svg class="bn-spark" data-spark="leads.trend" viewBox="0 0 600 80" preserveAspectRatio="none"></svg>
                 </div>
                 <div class="bn-hero-stat">
-                    <div class="bn-htile"><span class="lbl">Invoices</span><i class="ti ti-file-invoice ic"></i><b data-h="sales.primary.invoices">—</b><small>billed in period</small></div>
-                    <div class="bn-htile"><span class="lbl">Quantity</span><i class="ti ti-packages ic"></i><b data-h="sales.primary.qty">—</b><small>units sold</small></div>
-                    <div class="bn-htile"><span class="lbl">Billed dealers</span><i class="ti ti-building-store ic"></i><b data-h="sales.primary.dealers">—</b><small>unique dealers</small></div>
-                    <div class="bn-htile"><span class="lbl">Secondary orders</span><i class="ti ti-shopping-cart ic"></i><b data-h="sales.secondary.value" data-fmt="money">—</b><small>SFA app order value</small></div>
+                    <div class="bn-htile"><span class="lbl">New customers</span><i class="ti ti-user-plus ic"></i><b data-h="customers.new">—</b><small>added in period</small></div>
+                    <div class="bn-htile"><span class="lbl">Present today</span><i class="ti ti-fingerprint ic"></i><b data-h="employees.present">—</b><small>of <span data-h="employees.size">—</span> employees</small></div>
+                    <div class="bn-htile"><span class="lbl">Open complaints</span><i class="ti ti-alert-circle ic"></i><b data-h="complaints.open">—</b><small>open + pending</small></div>
+                    <div class="bn-htile"><span class="lbl">Running processes</span><i class="ti ti-git-branch ic"></i><b data-h="process.running">—</b><small>pending + in progress</small></div>
                 </div>
             </div>
 
-            <div class="bn-slabel">Key Metrics</div>
+            <div class="bn-slabel">At a Glance</div>
             <div class="bn-kgrid">
-                <div class="bn-card bn-kcard bn-reveal" style="--d:.05s">
-                    <div class="bn-khead"><span class="bn-kicon"><i class="ti ti-shopping-cart"></i></span><span class="bn-klabel">Secondary Orders</span></div>
-                    <div class="bn-kval" data-k="sales.secondary.value" data-fmt="money">—</div>
-                    <div class="bn-ksub"><span data-k="sales.secondary.orders">—</span> orders · avg <span data-k="sales.secondary.avg" data-fmt="money">—</span></div>
-                    <div class="bn-kfoot"><span class="bn-pill" data-pill="sales.secondary"></span></div>
+                <div class="bn-card bn-kcard amber bn-reveal bn-jump" data-jump="leads" style="--d:.05s">
+                    <div class="bn-khead"><span class="bn-kicon"><i class="ti ti-target-arrow"></i></span><span class="bn-klabel">Lead Conversion</span></div>
+                    <div class="bn-ring-wrap">
+                        <div><div class="bn-kval" data-k="leads.converted">—</div><div class="bn-ksub">converted of <span data-k="leads.new">—</span> new</div></div>
+                        <div class="bn-ring"><svg width="70" height="70" viewBox="0 0 70 70"><circle class="bg" cx="35" cy="35" r="29"/><circle class="fg" data-ring="leads.conversion" cx="35" cy="35" r="29" stroke-dasharray="182.2" stroke-dashoffset="182.2"/></svg><span data-k="leads.conversion" data-fmt="pct">—</span></div>
+                    </div>
+                    <div class="bn-kfoot"><span class="bn-more">Open Leads <i class="ti ti-arrow-right"></i></span></div>
                 </div>
-                <div class="bn-card bn-kcard green bn-reveal" style="--d:.1s">
+                <div class="bn-card bn-kcard green bn-reveal bn-jump" data-jump="customers" style="--d:.1s">
                     <div class="bn-khead"><span class="bn-kicon"><i class="ti ti-users-group"></i></span><span class="bn-klabel">Customers</span></div>
-                    <div class="bn-kval" data-k="sales.customers.total">—</div>
-                    <div class="bn-ksub">Registered in your network</div>
-                    <div class="bn-kfoot"><span class="bn-pill up"><i class="ti ti-user-plus"></i>+<span data-k="sales.customers.new">0</span> new in period</span></div>
+                    <div class="bn-kval" data-k="customers.total">—</div>
+                    <div class="bn-ksub"><span data-k="customers.active">—</span> active · <span data-k="customers.inactive">—</span> inactive</div>
+                    <div class="bn-kfoot"><span class="bn-pill" data-pill="customers"></span></div>
                 </div>
-                <div class="bn-card bn-kcard amber bn-reveal" style="--d:.15s">
-                    <div class="bn-khead"><span class="bn-kicon"><i class="ti ti-user-check"></i></span><span class="bn-klabel">Ordering Customers</span></div>
-                    <div class="bn-kval" data-k="sales.secondary.buyers">—</div>
-                    <div class="bn-ksub">Placed at least 1 order in period</div>
-                    <div class="bn-kfoot"><div class="bn-track"><div class="bn-fill" data-bar="buyersShare"></div></div></div>
+                <div class="bn-card bn-kcard purple bn-reveal bn-jump" data-jump="employees" style="--d:.15s">
+                    <div class="bn-khead"><span class="bn-kicon"><i class="ti ti-id-badge-2"></i></span><span class="bn-klabel">Attendance Today</span></div>
+                    <div class="bn-ring-wrap">
+                        <div><div class="bn-kval" data-k="employees.present">—</div><div class="bn-ksub"><span data-k="employees.on_leave">—</span> on leave · <span data-k="employees.absent">—</span> not in</div></div>
+                        <div class="bn-ring"><svg width="70" height="70" viewBox="0 0 70 70"><circle class="bg" cx="35" cy="35" r="29"/><circle class="fg" data-ring="employees.present_pct" cx="35" cy="35" r="29" stroke-dasharray="182.2" stroke-dashoffset="182.2"/></svg><span data-k="employees.present_pct" data-fmt="pct">—</span></div>
+                    </div>
+                    <div class="bn-kfoot"><span class="bn-more">Open Employees <i class="ti ti-arrow-right"></i></span></div>
                 </div>
-                <div class="bn-card bn-kcard purple bn-reveal" style="--d:.2s">
-                    <div class="bn-khead"><span class="bn-kicon"><i class="ti ti-receipt-rupee"></i></span><span class="bn-klabel">Primary Sales</span></div>
-                    <div class="bn-kval" data-k="sales.primary.value" data-fmt="money">—</div>
-                    <div class="bn-ksub">Prev. period <span data-k="sales.primary.prev" data-fmt="money">—</span></div>
-                    <div class="bn-kfoot"><span class="bn-pill" data-pill="sales.primary"></span></div>
+                <div class="bn-card bn-kcard cyan bn-reveal bn-jump" data-jump="process" style="--d:.2s">
+                    <div class="bn-khead"><span class="bn-kicon"><i class="ti ti-git-branch"></i></span><span class="bn-klabel">Process Completed</span></div>
+                    <div class="bn-kval" data-k="process.completed">—</div>
+                    <div class="bn-ksub">in period · avg <span data-k="process.avg_days">—</span> days to close</div>
+                    <div class="bn-kfoot"><span class="bn-more">Open Process <i class="ti ti-arrow-right"></i></span></div>
                 </div>
             </div>
 
-            <div class="bn-slabel">Performance</div>
+            <div class="bn-slabel">Activity &amp; Attention</div>
             <div class="bn-g21">
                 <div class="bn-card bn-chart bn-reveal">
-                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon"><i class="ti ti-chart-area-line"></i></span><span>Sales trend<small>Primary invoiced vs secondary orders</small></span></span><span class="bn-badge" data-badge></span></div>
-                    <div class="bn-canvas tall"><canvas id="cSalesTrend"></canvas><div class="bn-empty"><i class="ti ti-chart-line"></i>No sales in this period</div></div>
+                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon"><i class="ti ti-activity"></i></span><span>Business activity<small>New leads, customers and complaints over time</small></span></span><span class="bn-badge" data-badge></span></div>
+                    <div class="bn-canvas tall"><canvas id="cActivity"></canvas><div class="bn-empty"><i class="ti ti-chart-line"></i>No activity in this period</div></div>
                 </div>
                 <div class="bn-card bn-chart bn-reveal" style="--d:.08s">
-                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#7c3aed"><i class="ti ti-category"></i></span><span>Division wise<small>Primary sales share</small></span></span></div>
-                    <div class="bn-donut-wrap" style="flex-direction:column">
-                        <div class="bn-donut"><canvas id="cDivision"></canvas><div class="bn-donut-c"><b data-k="sales.primary.value" data-fmt="money">—</b><span>Total</span></div><div class="bn-empty"><i class="ti ti-chart-donut"></i>No data</div></div>
-                        <div class="bn-leglist" id="lDivision" style="width:100%"></div>
-                    </div>
+                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#e11d48"><i class="ti ti-bell-ringing"></i></span><span>Needs attention<small>Items waiting for action</small></span></span></div>
+                    <div class="bn-alerts" id="ovAlerts"></div>
                 </div>
             </div>
-
             <div class="bn-g3">
                 <div class="bn-card bn-chart bn-reveal">
-                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#d97706"><i class="ti ti-crown"></i></span><span>Top dealers<small>By primary sales</small></span></span><span class="bn-badge" data-badge></span></div>
-                    <div class="bn-lb amber" id="lbDealers"></div>
+                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#d97706"><i class="ti ti-chart-donut"></i></span><span>Lead status<small>All leads</small></span></span></div>
+                    <div class="bn-donut-wrap" style="flex-direction:column">
+                        <div class="bn-donut"><canvas id="cOvLead"></canvas><div class="bn-donut-c"><b data-k="leads.total">—</b><span>Leads</span></div><div class="bn-empty"><i class="ti ti-chart-donut"></i>No data</div></div>
+                        <div class="bn-leglist" id="lOvLead" style="width:100%"></div>
+                    </div>
                 </div>
                 <div class="bn-card bn-chart bn-reveal" style="--d:.08s">
-                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#16a34a"><i class="ti ti-trophy"></i></span><span>Top performers<small>By secondary order value</small></span></span><span class="bn-badge" data-badge></span></div>
-                    <div class="bn-lb green" id="lbPerformers"></div>
+                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#0891b2"><i class="ti ti-progress"></i></span><span>Complaint status<small>In selected period</small></span></span></div>
+                    <div class="bn-donut-wrap" style="flex-direction:column">
+                        <div class="bn-donut"><canvas id="cOvCmp"></canvas><div class="bn-donut-c"><b data-k="complaints.new">—</b><span>Complaints</span></div><div class="bn-empty"><i class="ti ti-chart-donut"></i>No data</div></div>
+                        <div class="bn-leglist" id="lOvCmp" style="width:100%"></div>
+                    </div>
                 </div>
                 <div class="bn-card bn-chart bn-reveal" style="--d:.16s">
-                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#0891b2"><i class="ti ti-package"></i></span><span>Top products<small>By primary sales value</small></span></span><span class="bn-badge" data-badge></span></div>
-                    <div class="bn-lb cyan" id="lbProducts"></div>
-                </div>
-            </div>
-
-            <div class="bn-g2">
-                <div class="bn-card bn-chart bn-reveal">
-                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon"><i class="ti ti-map-2"></i></span><span>Branch wise sales<small>Top 10 branches · primary</small></span></span><span class="bn-badge" data-badge></span></div>
-                    <div class="bn-canvas tall"><canvas id="cBranch"></canvas><div class="bn-empty"><i class="ti ti-chart-bar"></i>No branch data</div></div>
-                </div>
-                <div class="bn-card bn-chart bn-reveal" style="--d:.08s">
-                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#16a34a"><i class="ti ti-users-group"></i></span><span>Customer network<small>By customer type</small></span></span></div>
-                    <div class="bn-donut-wrap">
-                        <div class="bn-donut"><canvas id="cCustType"></canvas><div class="bn-donut-c"><b data-k="sales.customers.total">—</b><span>Customers</span></div><div class="bn-empty"><i class="ti ti-chart-donut"></i>No data</div></div>
-                        <div class="bn-leglist" id="lCustType"></div>
+                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#7c3aed"><i class="ti ti-git-branch"></i></span><span>Process status<small>All customer processes</small></span></span></div>
+                    <div class="bn-donut-wrap" style="flex-direction:column">
+                        <div class="bn-donut"><canvas id="cOvProc"></canvas><div class="bn-donut-c"><b data-k="process.total">—</b><span>Processes</span></div><div class="bn-empty"><i class="ti ti-chart-donut"></i>No data</div></div>
+                        <div class="bn-leglist" id="lOvProc" style="width:100%"></div>
                     </div>
                 </div>
             </div>
@@ -444,21 +460,102 @@
             </div>
         </div>
 
-        {{-- ================= TEAM ================= --}}
-        <div class="bn-panel" id="panel-team">
+        {{-- ================= CUSTOMERS ================= --}}
+        <div class="bn-panel" id="panel-customers">
+            <div class="bn-hero green bn-reveal">
+                <span class="bn-orb"></span>
+                <div class="bn-hero-main">
+                    <div class="bn-eyebrow"><span class="dot"></span>Blueneba · Customer Network</div>
+                    <div class="bn-hero-big"><b data-h="customers.new">—</b><span class="bn-growth" data-growth="customers"></span></div>
+                    <p>New customers added in the selected period</p>
+                    <svg class="bn-spark" data-spark="customers.trend" viewBox="0 0 600 80" preserveAspectRatio="none"></svg>
+                </div>
+                <div class="bn-hero-stat">
+                    <div class="bn-htile"><span class="lbl">Total customers</span><i class="ti ti-users-group ic"></i><b data-h="customers.total">—</b><small>in your network</small></div>
+                    <div class="bn-htile"><span class="lbl">Active</span><i class="ti ti-user-check ic"></i><b data-h="customers.active">—</b><small><span data-h="customers.active_pct" data-fmt="pct">—</span> of total</small></div>
+                    <div class="bn-htile"><span class="lbl">Inactive</span><i class="ti ti-user-off ic"></i><b data-h="customers.inactive">—</b><small>marked inactive</small></div>
+                    <div class="bn-htile"><span class="lbl">Warranty ending</span><i class="ti ti-shield-x ic"></i><b data-h="customers.warranty_30">—</b><small>in next 30 days</small></div>
+                </div>
+            </div>
+
+            <div class="bn-slabel">Key Metrics</div>
+            <div class="bn-kgrid">
+                <div class="bn-card bn-kcard green bn-reveal" style="--d:.05s">
+                    <div class="bn-khead"><span class="bn-kicon"><i class="ti ti-user-plus"></i></span><span class="bn-klabel">New Customers</span></div>
+                    <div class="bn-kval" data-k="customers.new">—</div>
+                    <div class="bn-ksub">Prev. period <span data-k="customers.prev">—</span></div>
+                    <div class="bn-kfoot"><span class="bn-pill" data-pill="customers"></span></div>
+                </div>
+                <div class="bn-card bn-kcard bn-reveal" style="--d:.1s">
+                    <div class="bn-khead"><span class="bn-kicon"><i class="ti ti-users-group"></i></span><span class="bn-klabel">Total Customers</span></div>
+                    <div class="bn-kval" data-k="customers.total">—</div>
+                    <div class="bn-ksub">Registered in your network</div>
+                </div>
+                <div class="bn-card bn-kcard cyan bn-reveal" style="--d:.15s">
+                    <div class="bn-khead"><span class="bn-kicon"><i class="ti ti-user-check"></i></span><span class="bn-klabel">Active Customers</span></div>
+                    <div class="bn-ring-wrap">
+                        <div><div class="bn-kval" data-k="customers.active">—</div><div class="bn-ksub"><span data-k="customers.inactive">—</span> inactive</div></div>
+                        <div class="bn-ring"><svg width="70" height="70" viewBox="0 0 70 70"><circle class="bg" cx="35" cy="35" r="29"/><circle class="fg" data-ring="customers.active_pct" cx="35" cy="35" r="29" stroke-dasharray="182.2" stroke-dashoffset="182.2"/></svg><span data-k="customers.active_pct" data-fmt="pct">—</span></div>
+                    </div>
+                </div>
+                <div class="bn-card bn-kcard red bn-reveal" style="--d:.2s">
+                    <div class="bn-khead"><span class="bn-kicon"><i class="ti ti-shield-x"></i></span><span class="bn-klabel">Warranty Expiring</span></div>
+                    <div class="bn-kval" data-k="customers.warranty_30">—</div>
+                    <div class="bn-ksub">Warranty ends in next 30 days</div>
+                </div>
+            </div>
+
+            <div class="bn-slabel">Customer Analysis</div>
+            <div class="bn-g21">
+                <div class="bn-card bn-chart bn-reveal">
+                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#16a34a"><i class="ti ti-chart-area-line"></i></span><span>Customer growth<small>New customers over time</small></span></span><span class="bn-badge" data-badge></span></div>
+                    <div class="bn-canvas tall"><canvas id="cCustTrend"></canvas><div class="bn-empty"><i class="ti ti-chart-line"></i>No new customers in this period</div></div>
+                </div>
+                <div class="bn-card bn-chart bn-reveal" style="--d:.08s">
+                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#7c3aed"><i class="ti ti-category"></i></span><span>Customer type<small>Network mix</small></span></span></div>
+                    <div class="bn-donut-wrap" style="flex-direction:column">
+                        <div class="bn-donut"><canvas id="cCustType"></canvas><div class="bn-donut-c"><b data-k="customers.total">—</b><span>Customers</span></div><div class="bn-empty"><i class="ti ti-chart-donut"></i>No data</div></div>
+                        <div class="bn-leglist" id="lCustType" style="width:100%"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="bn-g2">
+                <div class="bn-card bn-chart bn-reveal">
+                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon"><i class="ti ti-map-2"></i></span><span>State wise<small>Top 10 states by customers</small></span></span></div>
+                    <div class="bn-canvas tall"><canvas id="cCustState"></canvas><div class="bn-empty"><i class="ti ti-chart-bar"></i>No address data</div></div>
+                </div>
+                <div class="bn-card bn-chart bn-reveal" style="--d:.08s">
+                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#16a34a"><i class="ti ti-trophy"></i></span><span>Top customer creators<small>Employees adding customers in period</small></span></span><span class="bn-badge" data-badge></span></div>
+                    <div class="bn-lb green" id="lbCreators"></div>
+                </div>
+            </div>
+            <div class="bn-g2">
+                <div class="bn-card bn-chart bn-reveal">
+                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#e11d48"><i class="ti ti-shield-x"></i></span><span>Warranty expiring soon<small>Next 30 days</small></span></span></div>
+                    <div class="bn-lb bn-feed" id="lbWarranty"></div>
+                </div>
+                <div class="bn-card bn-chart bn-reveal" style="--d:.08s">
+                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#0891b2"><i class="ti ti-clock"></i></span><span>Recently added<small>Newest customers</small></span></span><a href="{{ url('customers') }}" class="bn-badge">View all</a></div>
+                    <div class="bn-lb bn-feed" id="lbRecentCust"></div>
+                </div>
+            </div>
+        </div>
+
+        {{-- ================= EMPLOYEES ================= --}}
+        <div class="bn-panel" id="panel-employees">
             <div class="bn-hero purple bn-reveal">
                 <span class="bn-orb"></span>
                 <div class="bn-hero-main">
-                    <div class="bn-eyebrow"><span class="dot"></span>Blueneba · Field Force Today</div>
-                    <div class="bn-hero-big"><b data-h="team.present">—</b><span class="bn-growth"><i class="ti ti-users"></i><span>of <span data-h="team.size">—</span> active · <span data-h="team.present_pct" data-fmt="pct">—</span></span></span></div>
-                    <p>Team members who punched in today</p>
-                    <svg class="bn-spark" data-spark="team.att_trend" viewBox="0 0 600 80" preserveAspectRatio="none"></svg>
+                    <div class="bn-eyebrow"><span class="dot"></span>Blueneba · Workforce Today</div>
+                    <div class="bn-hero-big"><b data-h="employees.present">—</b><span class="bn-growth"><i class="ti ti-users"></i><span>of <span data-h="employees.size">—</span> active · <span data-h="employees.present_pct" data-fmt="pct">—</span></span></span></div>
+                    <p>Employees who punched in today</p>
+                    <svg class="bn-spark" data-spark="employees.att_trend" viewBox="0 0 600 80" preserveAspectRatio="none"></svg>
                 </div>
                 <div class="bn-hero-stat">
-                    <div class="bn-htile"><span class="lbl">Check-ins today</span><i class="ti ti-map-pin ic"></i><b data-h="team.checkins_today">—</b><small>customer visits</small></div>
-                    <div class="bn-htile"><span class="lbl">Avg. daily present</span><i class="ti ti-calendar-stats ic"></i><b data-h="team.avg_present">—</b><small>on working days in period</small></div>
-                    <div class="bn-htile"><span class="lbl">Open tasks</span><i class="ti ti-list-check ic"></i><b data-h="team.tasks_open">—</b><small>pending / in progress</small></div>
-                    <div class="bn-htile"><span class="lbl">Expense pending</span><i class="ti ti-receipt ic"></i><b data-h="team.expenses.pending" data-fmt="money">—</b><small>awaiting approval</small></div>
+                    <div class="bn-htile"><span class="lbl">On leave</span><i class="ti ti-beach ic"></i><b data-h="employees.on_leave">—</b><small>approved leave today</small></div>
+                    <div class="bn-htile"><span class="lbl">Not punched in</span><i class="ti ti-user-x ic"></i><b data-h="employees.absent">—</b><small>no attendance today</small></div>
+                    <div class="bn-htile"><span class="lbl">Check-ins today</span><i class="ti ti-map-pin ic"></i><b data-h="employees.checkins_today">—</b><small>customer visits</small></div>
+                    <div class="bn-htile"><span class="lbl">Avg. daily present</span><i class="ti ti-calendar-stats ic"></i><b data-h="employees.avg_present">—</b><small>on working days in period</small></div>
                 </div>
             </div>
 
@@ -467,68 +564,112 @@
                 <div class="bn-card bn-kcard purple bn-reveal" style="--d:.05s">
                     <div class="bn-khead"><span class="bn-kicon"><i class="ti ti-fingerprint"></i></span><span class="bn-klabel">Attendance Today</span></div>
                     <div class="bn-ring-wrap">
-                        <div><div class="bn-kval" data-k="team.present">—</div><div class="bn-ksub">of <span data-k="team.size">—</span> team members</div></div>
-                        <div class="bn-ring"><svg width="70" height="70" viewBox="0 0 70 70"><circle class="bg" cx="35" cy="35" r="29"/><circle class="fg" data-ring="team.present_pct" cx="35" cy="35" r="29" stroke-dasharray="182.2" stroke-dashoffset="182.2"/></svg><span data-k="team.present_pct" data-fmt="pct">—</span></div>
+                        <div><div class="bn-kval" data-k="employees.present">—</div><div class="bn-ksub">of <span data-k="employees.size">—</span> employees</div></div>
+                        <div class="bn-ring"><svg width="70" height="70" viewBox="0 0 70 70"><circle class="bg" cx="35" cy="35" r="29"/><circle class="fg" data-ring="employees.present_pct" cx="35" cy="35" r="29" stroke-dasharray="182.2" stroke-dashoffset="182.2"/></svg><span data-k="employees.present_pct" data-fmt="pct">—</span></div>
                     </div>
                 </div>
                 <div class="bn-card bn-kcard cyan bn-reveal" style="--d:.1s">
                     <div class="bn-khead"><span class="bn-kicon"><i class="ti ti-map-pin-check"></i></span><span class="bn-klabel">Customer Visits</span></div>
-                    <div class="bn-kval" data-k="team.checkins">—</div>
+                    <div class="bn-kval" data-k="employees.checkins">—</div>
                     <div class="bn-ksub">Check-ins in selected period</div>
                 </div>
                 <div class="bn-card bn-kcard green bn-reveal" style="--d:.15s">
                     <div class="bn-khead"><span class="bn-kicon"><i class="ti ti-checks"></i></span><span class="bn-klabel">Tasks Completed</span></div>
-                    <div class="bn-kval" data-k="team.tasks_done">—</div>
-                    <div class="bn-ksub"><span data-k="team.tasks_open">—</span> still open</div>
+                    <div class="bn-kval" data-k="employees.tasks_done">—</div>
+                    <div class="bn-ksub"><span data-k="employees.tasks_open">—</span> still open</div>
                 </div>
                 <div class="bn-card bn-kcard amber bn-reveal" style="--d:.2s">
                     <div class="bn-khead"><span class="bn-kicon"><i class="ti ti-receipt-rupee"></i></span><span class="bn-klabel">Expenses Claimed</span></div>
-                    <div class="bn-kval" data-k="team.expenses.claimed" data-fmt="money">—</div>
-                    <div class="bn-ksub"><span data-k="team.expenses.pending_count">—</span> claims pending approval</div>
+                    <div class="bn-kval" data-k="employees.expenses.claimed" data-fmt="money">—</div>
+                    <div class="bn-ksub"><span data-k="employees.expenses.pending_count">—</span> claims pending · <span data-k="employees.expenses.pending" data-fmt="money">—</span></div>
                 </div>
             </div>
 
             <div class="bn-slabel">Field Activity</div>
-            <div class="bn-g2">
+            <div class="bn-g21">
                 <div class="bn-card bn-chart bn-reveal">
-                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#7c3aed"><i class="ti ti-calendar-stats"></i></span><span>Attendance & visits<small>Present employees vs customer check-ins</small></span></span><span class="bn-badge" data-badge></span></div>
+                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#7c3aed"><i class="ti ti-calendar-stats"></i></span><span>Attendance &amp; visits<small>Present employees vs customer check-ins</small></span></span><span class="bn-badge" data-badge></span></div>
                     <div class="bn-canvas tall"><canvas id="cAttendance"></canvas><div class="bn-empty"><i class="ti ti-chart-bar"></i>No attendance in this period</div></div>
                 </div>
                 <div class="bn-card bn-chart bn-reveal" style="--d:.08s">
+                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#e11d48"><i class="ti ti-user-x"></i></span><span>Not punched in today<small>Excludes employees on leave</small></span></span></div>
+                    <div class="bn-lb bn-feed" id="lbNotPunched"></div>
+                </div>
+            </div>
+            <div class="bn-g3">
+                <div class="bn-card bn-chart bn-reveal">
                     <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#0891b2"><i class="ti ti-walk"></i></span><span>Top field visitors<small>Check-ins · unique customers</small></span></span><span class="bn-badge" data-badge></span></div>
                     <div class="bn-lb cyan" id="lbVisitors"></div>
+                </div>
+                <div class="bn-card bn-chart bn-reveal" style="--d:.08s">
+                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#16a34a"><i class="ti ti-list-check"></i></span><span>Tasks by status<small>All tasks of your team</small></span></span></div>
+                    <div class="bn-donut-wrap" style="flex-direction:column">
+                        <div class="bn-donut"><canvas id="cTasks"></canvas><div class="bn-donut-c"><b id="tasksTotal">—</b><span>Tasks</span></div><div class="bn-empty"><i class="ti ti-chart-donut"></i>No tasks</div></div>
+                        <div class="bn-leglist" id="lTasks" style="width:100%"></div>
+                    </div>
+                </div>
+                <div class="bn-card bn-chart bn-reveal" style="--d:.16s">
+                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#7c3aed"><i class="ti ti-hierarchy-2"></i></span><span>Team by designation<small>Active employees</small></span></span></div>
+                    <div class="bn-donut-wrap" style="flex-direction:column">
+                        <div class="bn-donut"><canvas id="cDesig"></canvas><div class="bn-donut-c"><b data-k="employees.size">—</b><span>Employees</span></div><div class="bn-empty"><i class="ti ti-chart-donut"></i>No data</div></div>
+                        <div class="bn-leglist" id="lDesig" style="width:100%"></div>
+                    </div>
                 </div>
             </div>
             <div class="bn-g2">
                 <div class="bn-card bn-chart bn-reveal">
-                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#16a34a"><i class="ti ti-list-check"></i></span><span>Tasks by status<small>All tasks of your team</small></span></span></div>
-                    <div class="bn-donut-wrap">
-                        <div class="bn-donut"><canvas id="cTasks"></canvas><div class="bn-donut-c"><b id="tasksTotal">—</b><span>Tasks</span></div><div class="bn-empty"><i class="ti ti-chart-donut"></i>No tasks</div></div>
-                        <div class="bn-leglist" id="lTasks"></div>
-                    </div>
-                </div>
-                <div class="bn-card bn-chart bn-reveal" style="--d:.08s">
                     <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#d97706"><i class="ti ti-receipt"></i></span><span>Expenses by status<small>Claim amount in period</small></span></span><span class="bn-badge" data-badge></span></div>
                     <div class="bn-canvas"><canvas id="cExpenses"></canvas><div class="bn-empty"><i class="ti ti-chart-bar"></i>No expenses in this period</div></div>
+                </div>
+                <div class="bn-card bn-chart bn-reveal" style="--d:.08s">
+                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#0891b2"><i class="ti ti-map-pin"></i></span><span>Customer visits trend<small>Check-ins over time</small></span></span><span class="bn-badge" data-badge></span></div>
+                    <div class="bn-canvas"><canvas id="cVisits"></canvas><div class="bn-empty"><i class="ti ti-chart-line"></i>No check-ins in this period</div></div>
                 </div>
             </div>
         </div>
 
-        {{-- ================= SERVICE ================= --}}
-        <div class="bn-panel" id="panel-service">
+        {{-- ================= COMPLAINTS ================= --}}
+        <div class="bn-panel" id="panel-complaints">
             <div class="bn-hero cyan bn-reveal">
                 <span class="bn-orb"></span>
                 <div class="bn-hero-main">
                     <div class="bn-eyebrow"><span class="dot"></span>Blueneba · Service &amp; Complaints</div>
-                    <div class="bn-hero-big"><b data-h="service.new">—</b><span class="bn-growth" data-growth="service" data-invert="1"></span></div>
+                    <div class="bn-hero-big"><b data-h="complaints.new">—</b><span class="bn-growth" data-growth="complaints" data-invert="1"></span></div>
                     <p>Complaints registered in the selected period</p>
-                    <svg class="bn-spark" data-spark="service.trend" viewBox="0 0 600 80" preserveAspectRatio="none"></svg>
+                    <svg class="bn-spark" data-spark="complaints.trend" viewBox="0 0 600 80" preserveAspectRatio="none"></svg>
                 </div>
                 <div class="bn-hero-stat">
-                    <div class="bn-htile"><span class="lbl">Open now</span><i class="ti ti-alert-circle ic"></i><b data-h="service.open">—</b><small>open + pending</small></div>
-                    <div class="bn-htile"><span class="lbl">Resolved</span><i class="ti ti-circle-check ic"></i><b data-h="service.resolved">—</b><small>work done / completed / closed</small></div>
-                    <div class="bn-htile"><span class="lbl">Resolution rate</span><i class="ti ti-percentage ic"></i><b data-h="service.resolution" data-fmt="pct">—</b><small>of period complaints</small></div>
-                    <div class="bn-htile"><span class="lbl">All time</span><i class="ti ti-archive ic"></i><b data-h="service.total">—</b><small>total complaints</small></div>
+                    <div class="bn-htile"><span class="lbl">Open now</span><i class="ti ti-alert-circle ic"></i><b data-h="complaints.open">—</b><small>open + pending</small></div>
+                    <div class="bn-htile"><span class="lbl">Resolved</span><i class="ti ti-circle-check ic"></i><b data-h="complaints.resolved">—</b><small>work done / completed / closed</small></div>
+                    <div class="bn-htile"><span class="lbl">Resolution rate</span><i class="ti ti-percentage ic"></i><b data-h="complaints.resolution" data-fmt="pct">—</b><small>of period complaints</small></div>
+                    <div class="bn-htile"><span class="lbl">All time</span><i class="ti ti-archive ic"></i><b data-h="complaints.total">—</b><small>total complaints</small></div>
+                </div>
+            </div>
+
+            <div class="bn-slabel">Key Metrics</div>
+            <div class="bn-kgrid">
+                <div class="bn-card bn-kcard cyan bn-reveal" style="--d:.05s">
+                    <div class="bn-khead"><span class="bn-kicon"><i class="ti ti-message-report"></i></span><span class="bn-klabel">New Complaints</span></div>
+                    <div class="bn-kval" data-k="complaints.new">—</div>
+                    <div class="bn-ksub">Prev. period <span data-k="complaints.prev">—</span></div>
+                    <div class="bn-kfoot"><span class="bn-pill" data-pill="complaints" data-invert="1"></span></div>
+                </div>
+                <div class="bn-card bn-kcard red bn-reveal" style="--d:.1s">
+                    <div class="bn-khead"><span class="bn-kicon"><i class="ti ti-alert-triangle"></i></span><span class="bn-klabel">Open Complaints</span></div>
+                    <div class="bn-kval" data-k="complaints.open">—</div>
+                    <div class="bn-ksub">Open + pending (all time)</div>
+                </div>
+                <div class="bn-card bn-kcard green bn-reveal" style="--d:.15s">
+                    <div class="bn-khead"><span class="bn-kicon"><i class="ti ti-circle-check"></i></span><span class="bn-klabel">Resolution Rate</span></div>
+                    <div class="bn-ring-wrap">
+                        <div><div class="bn-kval" data-k="complaints.resolved">—</div><div class="bn-ksub">resolved in period</div></div>
+                        <div class="bn-ring"><svg width="70" height="70" viewBox="0 0 70 70"><circle class="bg" cx="35" cy="35" r="29"/><circle class="fg" data-ring="complaints.resolution" cx="35" cy="35" r="29" stroke-dasharray="182.2" stroke-dashoffset="182.2"/></svg><span data-k="complaints.resolution" data-fmt="pct">—</span></div>
+                    </div>
+                </div>
+                <div class="bn-card bn-kcard bn-reveal" style="--d:.2s">
+                    <div class="bn-khead"><span class="bn-kicon"><i class="ti ti-archive"></i></span><span class="bn-klabel">Total Complaints</span></div>
+                    <div class="bn-kval" data-k="complaints.total">—</div>
+                    <div class="bn-ksub">All time</div>
                 </div>
             </div>
 
@@ -541,12 +682,12 @@
                 <div class="bn-card bn-chart bn-reveal" style="--d:.08s">
                     <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#e11d48"><i class="ti ti-progress"></i></span><span>Status<small>Complaints in period</small></span></span></div>
                     <div class="bn-donut-wrap" style="flex-direction:column">
-                        <div class="bn-donut"><canvas id="cCmpStatus"></canvas><div class="bn-donut-c"><b data-k="service.new">—</b><span>Complaints</span></div><div class="bn-empty"><i class="ti ti-chart-donut"></i>No data</div></div>
+                        <div class="bn-donut"><canvas id="cCmpStatus"></canvas><div class="bn-donut-c"><b data-k="complaints.new">—</b><span>Complaints</span></div><div class="bn-empty"><i class="ti ti-chart-donut"></i>No data</div></div>
                         <div class="bn-leglist" id="lCmpStatus" style="width:100%"></div>
                     </div>
                 </div>
             </div>
-            <div class="bn-g2">
+            <div class="bn-g3">
                 <div class="bn-card bn-chart bn-reveal">
                     <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#7c3aed"><i class="ti ti-category"></i></span><span>By division<small>Complaints in period</small></span></span><span class="bn-badge" data-badge></span></div>
                     <div class="bn-canvas"><canvas id="cCmpDivision"></canvas><div class="bn-empty"><i class="ti ti-chart-bar"></i>No data</div></div>
@@ -554,6 +695,91 @@
                 <div class="bn-card bn-chart bn-reveal" style="--d:.08s">
                     <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#d97706"><i class="ti ti-tool"></i></span><span>By service type<small>Complaints in period</small></span></span><span class="bn-badge" data-badge></span></div>
                     <div class="bn-canvas"><canvas id="cCmpType"></canvas><div class="bn-empty"><i class="ti ti-chart-bar"></i>No data</div></div>
+                </div>
+                <div class="bn-card bn-chart bn-reveal" style="--d:.16s">
+                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#16a34a"><i class="ti ti-building-warehouse"></i></span><span>Service centres<small>Assigned · resolved</small></span></span><span class="bn-badge" data-badge></span></div>
+                    <div class="bn-lb green" id="lbCenters"></div>
+                </div>
+            </div>
+        </div>
+
+        {{-- ================= PROCESS MANAGEMENT ================= --}}
+        <div class="bn-panel" id="panel-process">
+            <div class="bn-hero bn-reveal">
+                <span class="bn-orb"></span>
+                <div class="bn-hero-main">
+                    <div class="bn-eyebrow"><span class="dot"></span>Blueneba · Process Management</div>
+                    <div class="bn-hero-big"><b data-h="process.running">—</b><span class="bn-growth"><i class="ti ti-git-branch"></i><span><span data-h="process.pending">—</span> pending · <span data-h="process.in_progress">—</span> in progress</span></span></div>
+                    <p>Customer processes currently running</p>
+                    <svg class="bn-spark" data-spark="process.started_trend" viewBox="0 0 600 80" preserveAspectRatio="none"></svg>
+                </div>
+                <div class="bn-hero-stat">
+                    <div class="bn-htile"><span class="lbl">Started</span><i class="ti ti-player-play ic"></i><b data-h="process.started">—</b><small>assigned in period</small></div>
+                    <div class="bn-htile"><span class="lbl">Completed</span><i class="ti ti-flag-check ic"></i><b data-h="process.completed">—</b><small>closed in period</small></div>
+                    <div class="bn-htile"><span class="lbl">Avg. turnaround</span><i class="ti ti-clock-hour-4 ic"></i><b><span data-h="process.avg_days">—</span> days</b><small>start to completion</small></div>
+                    <div class="bn-htile"><span class="lbl">Overdue</span><i class="ti ti-hourglass-high ic"></i><b data-h="process.overdue">—</b><small>running 30+ days</small></div>
+                </div>
+            </div>
+
+            <div class="bn-slabel">Key Metrics</div>
+            <div class="bn-kgrid">
+                <div class="bn-card bn-kcard bn-reveal" style="--d:.05s">
+                    <div class="bn-khead"><span class="bn-kicon"><i class="ti ti-player-play"></i></span><span class="bn-klabel">Processes Started</span></div>
+                    <div class="bn-kval" data-k="process.started">—</div>
+                    <div class="bn-ksub">Prev. period <span data-k="process.prev">—</span></div>
+                    <div class="bn-kfoot"><span class="bn-pill" data-pill="process"></span></div>
+                </div>
+                <div class="bn-card bn-kcard green bn-reveal" style="--d:.1s">
+                    <div class="bn-khead"><span class="bn-kicon"><i class="ti ti-flag-check"></i></span><span class="bn-klabel">Overall Completion</span></div>
+                    <div class="bn-ring-wrap">
+                        <div><div class="bn-kval" data-k="process.completed_all">—</div><div class="bn-ksub">of <span data-k="process.total">—</span> processes</div></div>
+                        <div class="bn-ring"><svg width="70" height="70" viewBox="0 0 70 70"><circle class="bg" cx="35" cy="35" r="29"/><circle class="fg" data-ring="process.completion_rate" cx="35" cy="35" r="29" stroke-dasharray="182.2" stroke-dashoffset="182.2"/></svg><span data-k="process.completion_rate" data-fmt="pct">—</span></div>
+                    </div>
+                </div>
+                <div class="bn-card bn-kcard amber bn-reveal" style="--d:.15s">
+                    <div class="bn-khead"><span class="bn-kicon"><i class="ti ti-clock-hour-4"></i></span><span class="bn-klabel">Avg. Turnaround</span></div>
+                    <div class="bn-kval"><span data-k="process.avg_days">—</span> <small style="font-size:14px;color:var(--txt3)">days</small></div>
+                    <div class="bn-ksub">For processes completed in period</div>
+                </div>
+                <div class="bn-card bn-kcard red bn-reveal" style="--d:.2s">
+                    <div class="bn-khead"><span class="bn-kicon"><i class="ti ti-hourglass-high"></i></span><span class="bn-klabel">Overdue</span></div>
+                    <div class="bn-kval" data-k="process.overdue">—</div>
+                    <div class="bn-ksub">Running for more than 30 days</div>
+                </div>
+            </div>
+
+            <div class="bn-slabel">Process Analysis</div>
+            <div class="bn-g21">
+                <div class="bn-card bn-chart bn-reveal">
+                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon"><i class="ti ti-chart-bar"></i></span><span>Started vs completed<small>Processes over time</small></span></span><span class="bn-badge" data-badge></span></div>
+                    <div class="bn-canvas tall"><canvas id="cProcTrend"></canvas><div class="bn-empty"><i class="ti ti-chart-bar"></i>No process activity in this period</div></div>
+                </div>
+                <div class="bn-card bn-chart bn-reveal" style="--d:.08s">
+                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#7c3aed"><i class="ti ti-chart-donut"></i></span><span>Status<small>All customer processes</small></span></span></div>
+                    <div class="bn-donut-wrap" style="flex-direction:column">
+                        <div class="bn-donut"><canvas id="cProcStatus"></canvas><div class="bn-donut-c"><b data-k="process.total">—</b><span>Processes</span></div><div class="bn-empty"><i class="ti ti-chart-donut"></i>No data</div></div>
+                        <div class="bn-leglist" id="lProcStatus" style="width:100%"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="bn-g2">
+                <div class="bn-card bn-chart bn-reveal">
+                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#16a34a"><i class="ti ti-git-branch"></i></span><span>By process<small>Running vs completed</small></span></span></div>
+                    <div class="bn-canvas tall"><canvas id="cByProcess"></canvas><div class="bn-empty"><i class="ti ti-chart-bar"></i>No processes yet</div></div>
+                </div>
+                <div class="bn-card bn-chart bn-reveal" style="--d:.08s">
+                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#d97706"><i class="ti ti-stairs"></i></span><span>Where processes are waiting<small>Current pending step of running processes</small></span></span></div>
+                    <div class="bn-lb amber" id="lbStages"></div>
+                </div>
+            </div>
+            <div class="bn-g2">
+                <div class="bn-card bn-chart bn-reveal">
+                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#e11d48"><i class="ti ti-hourglass-high"></i></span><span>Longest running<small>Oldest open processes with progress</small></span></span><a href="{{ url('active_customer_process') }}" class="bn-badge">View all</a></div>
+                    <div class="bn-lb" id="lbOldest"></div>
+                </div>
+                <div class="bn-card bn-chart bn-reveal" style="--d:.08s">
+                    <div class="bn-chtitle"><span class="bn-tleft"><span class="bn-chicon" style="--c:#16a34a"><i class="ti ti-trophy"></i></span><span>Top step completers<small>Steps closed · processes touched</small></span></span><span class="bn-badge" data-badge></span></div>
+                    <div class="bn-lb green" id="lbProcPerf"></div>
                 </div>
             </div>
         </div>
@@ -566,10 +792,10 @@
 (function () {
     const root = document.getElementById('bnDash');
     const PALETTE = ['#2563eb', '#16a34a', '#d97706', '#7c3aed', '#0891b2', '#e11d48', '#0d9488', '#64748b', '#db2777', '#65a30d'];
-    const state = { period: 'MTD', tab: 'sales', data: null, charts: {}, rendered: {} };
+    const state = { period: 'MTD', tab: 'overview', data: null, charts: {}, periodLabel: '' };
 
     /* ---------- formatting ---------- */
-    const num = n => Math.round(Number(n) || 0).toLocaleString('en-IN');
+    const num = n => { n = Number(n) || 0; return (Number.isInteger(n) ? n : Math.round(n * 10) / 10).toLocaleString('en-IN'); };
     function money(n) {
         n = Number(n) || 0; const a = Math.abs(n);
         if (a >= 1e7) return '₹' + (n / 1e7).toFixed(2) + ' Cr';
@@ -577,7 +803,7 @@
         if (a >= 1e3) return '₹' + (n / 1e3).toFixed(1) + ' K';
         return '₹' + Math.round(n).toLocaleString('en-IN');
     }
-    const fmt = (v, f) => f === 'money' ? money(v) : f === 'pct' ? (Number(v) || 0).toFixed(0) + '%' : num(v);
+    const fmt = (v, f, final) => f === 'money' ? money(v) : f === 'pct' ? Math.round(Number(v) || 0) + '%' : (final ? num(v) : Math.round(Number(v) || 0).toLocaleString('en-IN'));
     const get = (o, path) => path.split('.').reduce((a, k) => (a == null ? undefined : a[k]), o);
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -588,13 +814,13 @@
         cancelAnimationFrame(el._raf);
         const step = now => {
             const p = Math.min((now - start) / dur, 1), e = 1 - Math.pow(1 - p, 3);
-            el.textContent = fmt(target * e, f);
+            el.textContent = p < 1 ? fmt(target * e, f) : fmt(target, f, true);
             if (p < 1) el._raf = requestAnimationFrame(step);
         };
         el._raf = requestAnimationFrame(step);
     }
 
-    /* ---------- sliding ink for tabs / segments ---------- */
+    /* ---------- sliding ink ---------- */
     function moveInk(wrap) {
         const ink = wrap.querySelector('.bn-ink'), act = wrap.querySelector('.active');
         if (!ink || !act) return;
@@ -610,7 +836,7 @@
         panel.querySelectorAll('.bn-reveal').forEach(el => { el.classList.remove('in'); io ? io.observe(el) : el.classList.add('in'); });
     }
 
-    /* ---------- card hover spotlight ---------- */
+    /* ---------- card spotlight ---------- */
     root.addEventListener('mousemove', e => {
         const c = e.target.closest('.bn-card'); if (!c) return;
         const r = c.getBoundingClientRect();
@@ -629,9 +855,10 @@
     }
     const grid = { color: '#eef2f7', drawTicks: false };
     const hasData = arr => (arr || []).some(v => Number(v) > 0);
-    function box(id) { return document.getElementById(id).parentElement; }
+    const xAxis = { grid: { display: false }, border: { display: false }, ticks: { maxTicksLimit: 15, maxRotation: 0 } };
+    const legendTop = { position: 'top', align: 'end', labels: { usePointStyle: true, boxWidth: 8 } };
     function toggleEmpty(id, empty) {
-        const b = box(id), e = b.querySelector('.bn-empty');
+        const e = document.getElementById(id).parentElement.querySelector('.bn-empty');
         if (e) e.classList.toggle('show', empty);
         document.getElementById(id).style.visibility = empty ? 'hidden' : 'visible';
     }
@@ -642,24 +869,31 @@
         if (empty || !window.Chart) return;
         state.charts[id] = new Chart(document.getElementById(id), cfg);
     }
-    function gradient(ctx, color) {
-        const g = ctx.createLinearGradient(0, 0, 0, 320);
+    function gradient(id, color) {
+        const g = document.getElementById(id).getContext('2d').createLinearGradient(0, 0, 0, 320);
         g.addColorStop(0, color + '55'); g.addColorStop(1, color + '00'); return g;
     }
-    function moneyAxis() { return { grid, border: { display: false }, beginAtZero: true, ticks: { padding: 8, callback: v => money(v) } }; }
-    function countAxis() { return { grid, border: { display: false }, beginAtZero: true, ticks: { padding: 8, precision: 0 } }; }
+    const moneyAxis = () => ({ grid, border: { display: false }, beginAtZero: true, ticks: { padding: 8, callback: v => money(v) } });
+    const countAxis = () => ({ grid, border: { display: false }, beginAtZero: true, ticks: { padding: 8, precision: 0 } });
 
-    function donut(id, legendId, rows, isMoney) {
+    function area(id, label, series, color) {
+        make(id, {
+            type: 'line',
+            data: { labels: series.labels, datasets: [{ label, data: series.data, borderColor: color, backgroundColor: gradient(id, color), fill: true, tension: .4, borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 6 }] },
+            options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { display: false } }, scales: { y: countAxis(), x: xAxis } }
+        }, series.data);
+    }
+    function donut(id, legendId, rows, isMoney, colors) {
         rows = (rows || []).filter(r => Number(r.value) > 0);
-        const vals = rows.map(r => Number(r.value)), total = vals.reduce((a, b) => a + b, 0);
+        const vals = rows.map(r => Number(r.value)), total = vals.reduce((a, b) => a + b, 0), pal = colors || PALETTE;
         make(id, {
             type: 'doughnut',
-            data: { labels: rows.map(r => r.name), datasets: [{ data: vals, backgroundColor: PALETTE, borderColor: '#fff', borderWidth: 3, hoverOffset: 8 }] },
+            data: { labels: rows.map(r => r.name), datasets: [{ data: vals, backgroundColor: pal, borderColor: '#fff', borderWidth: 3, hoverOffset: 8 }] },
             options: { maintainAspectRatio: false, cutout: '72%', animation: { animateRotate: true, animateScale: true, duration: 1200 },
                 plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ' ' + c.label + ': ' + (isMoney ? money(c.parsed) : num(c.parsed)) } } } }
         }, vals);
         const lg = document.getElementById(legendId);
-        if (lg) lg.innerHTML = rows.map((r, i) => `<div class="bn-legrow" style="--i:${i}"><span class="sq" style="background:${PALETTE[i % PALETTE.length]}"></span><span class="nm" title="${esc(r.name)}">${esc(r.name)}</span><span class="vl">${isMoney ? money(r.value) : num(r.value)}</span><span class="pc">${total ? Math.round(r.value / total * 100) : 0}%</span></div>`).join('');
+        if (lg) lg.innerHTML = rows.map((r, i) => `<div class="bn-legrow" style="--i:${i}"><span class="sq" style="background:${pal[i % pal.length]}"></span><span class="nm" title="${esc(r.name)}">${esc(r.name)}</span><span class="vl">${isMoney ? money(r.value) : num(r.value)}</span><span class="pc">${total ? Math.round(r.value / total * 100) : 0}%</span></div>`).join('');
     }
     function hbar(id, rows, color, isMoney) {
         rows = rows || [];
@@ -668,16 +902,17 @@
             type: 'bar',
             data: { labels: rows.map(r => r.name), datasets: [{ data: vals, backgroundColor: color || PALETTE, borderRadius: 6, borderSkipped: false, maxBarThickness: 22 }] },
             options: { indexAxis: 'y', maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ' ' + (isMoney ? money(c.parsed.x) : num(c.parsed.x)) } } },
-                scales: { x: isMoney ? moneyAxis() : countAxis(), y: { grid: { display: false }, border: { display: false }, ticks: { callback(v) { const l = this.getLabelForValue(v); return l.length > 22 ? l.slice(0, 21) + '…' : l; } } } } }
+                scales: { x: isMoney ? moneyAxis() : countAxis(), y: { grid: { display: false }, border: { display: false }, ticks: { callback(v) { const l = this.getLabelForValue(v); return l.length > 24 ? l.slice(0, 23) + '…' : l; } } } } }
         }, vals);
     }
+    const emptyBox = msg => `<div class="bn-empty show" style="position:relative;min-height:160px"><i class="ti ti-mood-empty"></i>${msg}</div>`;
     function leaderboard(elId, rows, opts) {
-        const el = document.getElementById(elId); rows = rows || [];
-        if (!rows.length) { el.innerHTML = '<div class="bn-empty show" style="position:relative;min-height:160px"><i class="ti ti-mood-empty"></i>No data for this period</div>'; return; }
+        const el = document.getElementById(elId); rows = rows || []; opts = opts || {};
+        if (!rows.length) { el.innerHTML = emptyBox(opts.empty || 'No data for this period'); return; }
         const max = Math.max(...rows.map(r => Number(r.value) || 0)) || 1;
         el.innerHTML = rows.map((r, i) => `
             <div class="bn-lbrow" style="--i:${i}">
-                <span class="bn-rank ${i < 3 ? 'r' + (i + 1) : ''}">${i + 1}</span>
+                <span class="bn-rank ${opts.noRank ? '' : (i < 3 ? 'r' + (i + 1) : '')}">${i + 1}</span>
                 <div class="bn-lbmain">
                     <div class="bn-lbhead"><span class="bn-lbname" title="${esc(r.name)}">${esc(r.name || '—')}</span><span class="bn-lbval">${opts.money ? money(r.value) : num(r.value)}</span></div>
                     <div class="bn-lbmeta"><span>${opts.meta ? opts.meta(r) : ''}</span></div>
@@ -685,17 +920,17 @@
                 </div>
             </div>`).join('');
     }
-    function feed(elId, rows) {
+    function feed(elId, rows, empty, icon) {
         const el = document.getElementById(elId); rows = rows || [];
-        if (!rows.length) { el.innerHTML = '<div class="bn-empty show" style="position:relative;min-height:160px"><i class="ti ti-mood-empty"></i>No leads yet</div>'; return; }
+        if (!rows.length) { el.innerHTML = emptyBox(empty); return; }
         el.innerHTML = rows.map((r, i) => `
             <div class="bn-lbrow" style="--i:${i}">
-                <span class="bn-av" style="background:${PALETTE[i % PALETTE.length]}">${esc((r.name || 'L').charAt(0).toUpperCase())}</span>
+                <span class="bn-av" style="background:${PALETTE[i % PALETTE.length]}">${icon ? `<i class="ti ${icon}"></i>` : esc((r.name || '?').trim().charAt(0).toUpperCase())}</span>
                 <div class="bn-lbmain"><div class="bn-lbname">${esc(r.name)}</div><div class="bn-lbmeta" style="margin:2px 0 0"><span>${esc(r.meta)}</span></div></div>
             </div>`).join('');
     }
 
-    /* ---------- sparkline in hero ---------- */
+    /* ---------- hero sparkline ---------- */
     function spark(svg, series) {
         const d = (series && series.data) || [];
         if (d.length < 2 || !hasData(d)) { svg.innerHTML = ''; return; }
@@ -713,114 +948,156 @@
     }
 
     /* ---------- generic bindings ---------- */
-    function growthHtml(g, invert) {
-        if (g === null || g === undefined) return { cls: '', html: '<i class="ti ti-minus"></i>No previous data' };
-        const up = g >= 0, good = invert ? !up : up;
-        return { cls: good ? 'up' : 'down', html: `<i class="ti ti-trending-${up ? 'up' : 'down'}"></i><b>${up ? '+' : ''}${g}%</b><span class="ly">vs prev. period</span>` };
+    function growthInfo(g, invert) {
+        if (g === null || g === undefined) return { cls: '', html: '<i class="ti ti-minus"></i>No previous data', short: '<i class="ti ti-minus"></i>No previous data' };
+        const up = g >= 0, good = invert ? !up : up, arrow = `<i class="ti ti-trending-${up ? 'up' : 'down'}"></i><b>${up ? '+' : ''}${g}%</b>`;
+        return { cls: good ? 'up' : 'down', html: arrow + '<span class="ly">vs prev. period</span>', short: arrow + ' vs prev.' };
     }
     function bindCommon(panel, d) {
         panel.querySelectorAll('[data-k],[data-h]').forEach(el => {
             const v = get(d, el.dataset.k || el.dataset.h);
-            if (v !== undefined) countUp(el, v, el.dataset.fmt);
+            if (v !== undefined && v !== null) countUp(el, v, el.dataset.fmt);
         });
         panel.querySelectorAll('[data-growth]').forEach(el => {
-            const g = growthHtml(get(d, el.dataset.growth + '.growth'), el.dataset.invert);
+            const g = growthInfo(get(d, el.dataset.growth + '.growth'), el.dataset.invert);
             el.className = 'bn-growth ' + g.cls; el.innerHTML = g.html;
         });
         panel.querySelectorAll('[data-pill]').forEach(el => {
-            const g = growthHtml(get(d, el.dataset.pill + '.growth'));
-            el.className = 'bn-pill ' + g.cls; el.innerHTML = g.html.replace('<span class="ly">vs prev. period</span>', ' vs prev.');
+            const g = growthInfo(get(d, el.dataset.pill + '.growth'), el.dataset.invert);
+            el.className = 'bn-pill ' + g.cls; el.innerHTML = g.short;
         });
         panel.querySelectorAll('[data-ring]').forEach(el => {
             const p = Math.max(0, Math.min(100, Number(get(d, el.dataset.ring)) || 0));
             el.style.strokeDashoffset = 182.2 * (1 - p / 100);
         });
         panel.querySelectorAll('[data-spark]').forEach(el => spark(el, get(d, el.dataset.spark)));
-        panel.querySelectorAll('[data-badge]').forEach(el => el.textContent = state.periodLabel || '');
+        panel.querySelectorAll('[data-badge]').forEach(el => el.textContent = state.periodLabel);
     }
 
-    /* ---------- per-tab renderers (charts drawn when tab is visible) ---------- */
+    const CMP_COLORS = ['#94a3b8', '#f59e0b', '#0891b2', '#16a34a', '#2563eb', '#e11d48'];
+    const PROC_COLORS = ['#f59e0b', '#2563eb', '#16a34a', '#94a3b8'];
+
+    /* ---------- per-tab renderers ---------- */
     const render = {
-        sales(d) {
-            const s = d.sales, pr = s.primary, se = s.secondary;
-            const share = s.customers.total ? Math.min(100, se.buyers / s.customers.total * 100) : 0;
-            document.querySelector('[data-bar="buyersShare"]').style.width = share + '%';
-
-            const ctx = document.getElementById('cSalesTrend').getContext('2d');
-            make('cSalesTrend', {
+        overview(d) {
+            const a = d.overview.activity;
+            make('cActivity', {
                 type: 'line',
-                data: { labels: pr.trend.labels.length ? pr.trend.labels : se.trend.labels, datasets: [
-                    { label: 'Primary', data: pr.trend.data, borderColor: '#2563eb', backgroundColor: gradient(ctx, '#2563eb'), fill: true, tension: .4, borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 6 },
-                    { label: 'Secondary', data: se.trend.data, borderColor: '#16a34a', backgroundColor: gradient(ctx, '#16a34a'), fill: true, tension: .4, borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 6 }
+                data: { labels: a.labels, datasets: [
+                    { label: 'Leads', data: a.leads, borderColor: '#d97706', backgroundColor: gradient('cActivity', '#d97706'), fill: true, tension: .4, borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 5 },
+                    { label: 'Customers', data: a.customers, borderColor: '#16a34a', backgroundColor: 'transparent', tension: .4, borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 5 },
+                    { label: 'Complaints', data: a.complaints, borderColor: '#0891b2', backgroundColor: 'transparent', borderDash: [5, 4], tension: .4, borderWidth: 2, pointRadius: 0, pointHoverRadius: 5 }
                 ] },
-                options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
-                    plugins: { legend: { position: 'top', align: 'end', labels: { usePointStyle: true, boxWidth: 8 } }, tooltip: { callbacks: { label: c => ' ' + c.dataset.label + ': ' + money(c.parsed.y) } } },
-                    scales: { y: moneyAxis(), x: { grid: { display: false }, border: { display: false }, ticks: { maxTicksLimit: 12 } } } }
-            }, [...pr.trend.data, ...se.trend.data]);
+                options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: legendTop }, scales: { y: countAxis(), x: xAxis } }
+            }, [...a.leads, ...a.customers, ...a.complaints]);
 
-            donut('cDivision', 'lDivision', pr.divisions, true);
-            hbar('cBranch', pr.branches, '#2563eb', true);
-            donut('cCustType', 'lCustType', s.customers.by_type, false);
-            leaderboard('lbDealers', pr.dealers_top, { money: true, meta: r => esc(r.meta || '') });
-            leaderboard('lbPerformers', se.performers, { money: true, meta: r => num(r.meta) + ' orders' });
-            leaderboard('lbProducts', pr.products_top, { money: true, meta: r => num(r.qty) + ' units' });
+            const al = document.getElementById('ovAlerts'), alerts = d.overview.alerts || [];
+            al.innerHTML = alerts.length ? alerts.map((x, i) => `
+                <a class="bn-alert ${x.tone}" href="${esc(x.link)}" style="--i:${i}">
+                    <span class="ic"><i class="ti ${esc(x.icon)}"></i></span>
+                    <span class="tx">${esc(x.label)}</span>
+                    <b>${num(x.value)}</b><i class="ti ti-chevron-right go"></i>
+                </a>`).join('')
+                : `<div class="bn-empty show" style="position:relative;min-height:200px"><i class="ti ti-circle-check" style="color:#16a34a"></i>All clear — nothing pending</div>`;
+
+            donut('cOvLead', 'lOvLead', d.leads.by_status);
+            donut('cOvCmp', 'lOvCmp', d.complaints.by_status, false, CMP_COLORS);
+            donut('cOvProc', 'lOvProc', d.process.by_status, false, PROC_COLORS);
         },
         leads(d) {
             const l = d.leads;
             make('cLeadTrend', {
                 type: 'bar',
                 data: { labels: l.trend.labels, datasets: [{ label: 'Leads', data: l.trend.data, backgroundColor: '#f59e0b', hoverBackgroundColor: '#d97706', borderRadius: 6, maxBarThickness: 26 }] },
-                options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: countAxis(), x: { grid: { display: false }, border: { display: false }, ticks: { maxTicksLimit: 15 } } } }
+                options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: countAxis(), x: xAxis } }
             }, l.trend.data);
-            donut('cLeadStatus', 'lLeadStatus', l.by_status, false);
-            hbar('cLeadSource', l.by_source, '#0891b2', false);
+            donut('cLeadStatus', 'lLeadStatus', l.by_status);
+            hbar('cLeadSource', l.by_source, '#0891b2');
             leaderboard('lbOwners', l.owners, { meta: r => num(r.meta) + ' converted' });
-            feed('lbRecentLeads', l.recent);
+            feed('lbRecentLeads', l.recent, 'No leads yet');
         },
-        team(d) {
-            const t = d.team;
+        customers(d) {
+            const c = d.customers;
+            area('cCustTrend', 'New customers', c.trend, '#16a34a');
+            donut('cCustType', 'lCustType', c.by_type);
+            hbar('cCustState', c.by_state, '#2563eb');
+            leaderboard('lbCreators', c.creators, { meta: () => 'customers added' });
+            feed('lbWarranty', c.warranty_list, 'No warranty expiring in next 30 days', 'ti-shield-x');
+            feed('lbRecentCust', c.recent, 'No customers yet');
+        },
+        employees(d) {
+            const t = d.employees;
             make('cAttendance', {
                 type: 'bar',
                 data: { labels: t.att_trend.labels, datasets: [
                     { type: 'bar', label: 'Present', data: t.att_trend.data, backgroundColor: '#a78bfa', hoverBackgroundColor: '#7c3aed', borderRadius: 6, maxBarThickness: 22, yAxisID: 'y' },
                     { type: 'line', label: 'Check-ins', data: t.chk_trend.data, borderColor: '#0891b2', backgroundColor: '#0891b2', tension: .4, borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 5, yAxisID: 'y1' }
                 ] },
-                options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
-                    plugins: { legend: { position: 'top', align: 'end', labels: { usePointStyle: true, boxWidth: 8 } } },
-                    scales: { y: countAxis(), y1: Object.assign(countAxis(), { position: 'right', grid: { display: false } }), x: { grid: { display: false }, border: { display: false }, ticks: { maxTicksLimit: 15 } } } }
+                options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: legendTop },
+                    scales: { y: countAxis(), y1: Object.assign(countAxis(), { position: 'right', grid: { display: false } }), x: xAxis } }
             }, [...t.att_trend.data, ...t.chk_trend.data]);
+            feed('lbNotPunched', t.not_punched, 'Everyone has punched in 🎉');
             leaderboard('lbVisitors', t.visitors, { meta: r => num(r.meta) + ' unique customers' });
-            const tt = (t.tasks_by_status || []).reduce((a, r) => a + Number(r.value), 0);
-            countUp(document.getElementById('tasksTotal'), tt);
-            donut('cTasks', 'lTasks', t.tasks_by_status, false);
+            countUp(document.getElementById('tasksTotal'), (t.tasks_by_status || []).reduce((a, r) => a + Number(r.value), 0));
+            donut('cTasks', 'lTasks', t.tasks_by_status);
+            donut('cDesig', 'lDesig', t.by_designation);
+            const ex = t.expenses.by_status;
             make('cExpenses', {
                 type: 'bar',
-                data: { labels: t.expenses.by_status.map(r => r.name), datasets: [{ data: t.expenses.by_status.map(r => r.value), backgroundColor: ['#f59e0b', '#16a34a', '#e11d48', '#2563eb'], borderRadius: 8, maxBarThickness: 46 }] },
-                options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ' ' + money(c.parsed.y) } } },
-                    scales: { y: moneyAxis(), x: { grid: { display: false }, border: { display: false } } } }
-            }, t.expenses.by_status.map(r => r.value));
+                data: { labels: ex.map(r => r.name), datasets: [{ data: ex.map(r => r.value), backgroundColor: ['#f59e0b', '#16a34a', '#e11d48', '#2563eb'], borderRadius: 8, maxBarThickness: 46 }] },
+                options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ' ' + money(c.parsed.y) } } }, scales: { y: moneyAxis(), x: xAxis } }
+            }, ex.map(r => r.value));
+            area('cVisits', 'Check-ins', t.chk_trend, '#0891b2');
         },
-        service(d) {
-            const s = d.service;
-            const ctx = document.getElementById('cCmpTrend').getContext('2d');
-            make('cCmpTrend', {
-                type: 'line',
-                data: { labels: s.trend.labels, datasets: [{ label: 'Complaints', data: s.trend.data, borderColor: '#0891b2', backgroundColor: gradient(ctx, '#0891b2'), fill: true, tension: .4, borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 6 }] },
-                options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { display: false } },
-                    scales: { y: countAxis(), x: { grid: { display: false }, border: { display: false }, ticks: { maxTicksLimit: 15 } } } }
-            }, s.trend.data);
-            donut('cCmpStatus', 'lCmpStatus', s.by_status, false);
-            hbar('cCmpDivision', s.by_division, '#7c3aed', false);
-            hbar('cCmpType', s.by_type, '#d97706', false);
+        complaints(d) {
+            const s = d.complaints;
+            area('cCmpTrend', 'Complaints', s.trend, '#0891b2');
+            donut('cCmpStatus', 'lCmpStatus', s.by_status, false, CMP_COLORS);
+            hbar('cCmpDivision', s.by_division, '#7c3aed');
+            hbar('cCmpType', s.by_type, '#d97706');
+            leaderboard('lbCenters', s.centers, { meta: r => num(r.meta) + ' resolved' });
+        },
+        process(d) {
+            const p = d.process;
+            make('cProcTrend', {
+                type: 'bar',
+                data: { labels: p.started_trend.labels, datasets: [
+                    { label: 'Started', data: p.started_trend.data, backgroundColor: '#93c5fd', hoverBackgroundColor: '#2563eb', borderRadius: 6, maxBarThickness: 20 },
+                    { label: 'Completed', data: p.completed_trend.data, backgroundColor: '#86efac', hoverBackgroundColor: '#16a34a', borderRadius: 6, maxBarThickness: 20 }
+                ] },
+                options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: legendTop }, scales: { y: countAxis(), x: xAxis } }
+            }, [...p.started_trend.data, ...p.completed_trend.data]);
+            donut('cProcStatus', 'lProcStatus', p.by_status, false, PROC_COLORS);
+            const bp = p.by_process || [];
+            make('cByProcess', {
+                type: 'bar',
+                data: { labels: bp.map(r => r.name), datasets: [
+                    { label: 'Running', data: bp.map(r => Number(r.running)), backgroundColor: '#f59e0b', borderRadius: 6, maxBarThickness: 22 },
+                    { label: 'Completed', data: bp.map(r => Number(r.completed)), backgroundColor: '#16a34a', borderRadius: 6, maxBarThickness: 22 }
+                ] },
+                options: { indexAxis: 'y', maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: legendTop },
+                    scales: { x: Object.assign(countAxis(), { stacked: true }), y: { stacked: true, grid: { display: false }, border: { display: false } } } }
+            }, bp.map(r => Number(r.running) + Number(r.completed)));
+            leaderboard('lbStages', p.stages, { meta: () => 'processes waiting at this step', noRank: true, empty: 'No running processes' });
+            leaderboard('lbProcPerf', p.performers, { meta: r => num(r.meta) + ' processes' });
+
+            const el = document.getElementById('lbOldest'), rows = p.oldest || [];
+            el.innerHTML = rows.length ? rows.map((r, i) => `
+                <div class="bn-lbrow" style="--i:${i}">
+                    <span class="bn-age ${r.days > 30 ? 'late' : ''}">${num(r.days)}<small>days</small></span>
+                    <div class="bn-lbmain">
+                        <div class="bn-lbhead"><span class="bn-lbname" title="${esc(r.name)}">${esc(r.name)}</span><span class="bn-lbval">${r.pct}%</span></div>
+                        <div class="bn-lbmeta"><span>${esc(r.process)}</span><span>${esc(r.steps)} steps</span></div>
+                        <div class="bn-lbtrack"><div class="bn-lbfill" style="--w:${Math.max(3, r.pct)}%"></div></div>
+                    </div>
+                </div>`).join('') : emptyBox('No running processes');
         }
     };
 
     function renderTab(tab) {
         if (!state.data) return;
-        const panel = document.getElementById('panel-' + tab);
-        bindCommon(panel, state.data);
-        try { render[tab](state.data); } catch (e) { console.error('Dashboard render failed', tab, e); }
-        state.rendered[tab] = true;
+        bindCommon(document.getElementById('panel-' + tab), state.data);
+        try { render[tab](state.data); } catch (e) { console.error('Dashboard render failed:', tab, e); }
     }
 
     /* ---------- loading ---------- */
@@ -834,7 +1111,7 @@
         fetch(root.dataset.url + '?' + p, { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' })
             .then(r => { if (!r.ok) throw new Error('Server returned ' + r.status); return r.json(); })
             .then(d => {
-                state.data = d; state.rendered = {}; state.periodLabel = d.period.label;
+                state.data = d; state.periodLabel = d.period.label;
                 document.getElementById('bnPeriodTag').textContent = d.period.label;
                 root.classList.remove('is-loading');
                 renderTab(state.tab);
@@ -852,19 +1129,22 @@
 
     /* ---------- events ---------- */
     const tabs = document.getElementById('bnTabs'), seg = document.getElementById('bnPeriod');
-    tabs.addEventListener('click', e => {
-        const b = e.target.closest('.bn-tab'); if (!b || b.classList.contains('active')) return;
+    function showTab(name) {
+        const b = tabs.querySelector(`[data-tab="${name}"]`); if (!b) return;
         tabs.querySelectorAll('.bn-tab').forEach(x => x.classList.toggle('active', x === b)); moveInk(tabs);
-        state.tab = b.dataset.tab;
-        document.querySelectorAll('.bn-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + state.tab));
-        reveal(document.getElementById('panel-' + state.tab));
-        renderTab(state.tab);
-    });
+        state.tab = name;
+        document.querySelectorAll('.bn-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+        reveal(document.getElementById('panel-' + name));
+        renderTab(name);
+        try { history.replaceState(null, '', '#' + name); } catch (e) {}
+    }
+    tabs.addEventListener('click', e => { const b = e.target.closest('.bn-tab'); if (b && !b.classList.contains('active')) showTab(b.dataset.tab); });
+    root.addEventListener('click', e => { const j = e.target.closest('.bn-jump'); if (j) { showTab(j.dataset.jump); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
     seg.addEventListener('click', e => {
         const b = e.target.closest('.bn-pbtn'); if (!b) return;
         seg.querySelectorAll('.bn-pbtn').forEach(x => x.classList.toggle('active', x === b)); moveInk(seg);
         document.getElementById('bnDates').classList.toggle('show', b.dataset.period === 'CUSTOM');
-        if (b.dataset.period === 'CUSTOM') { state.period = 'CUSTOM'; return; }
+        if (b.dataset.period === 'CUSTOM') return;
         state.period = b.dataset.period; load();
     });
     document.getElementById('bnApply').addEventListener('click', () => { state.period = 'CUSTOM'; load(); });
@@ -875,7 +1155,13 @@
     document.getElementById('bnHello').textContent = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
 
     requestAnimationFrame(() => { tabs.classList.add('has-ink'); seg.classList.add('has-ink'); moveInk(tabs); moveInk(seg); });
-    reveal(document.getElementById('panel-sales'));
+    const initial = (location.hash || '').slice(1);
+    if (initial && initial !== 'overview' && tabs.querySelector(`[data-tab="${initial}"]`)) {
+        state.tab = initial;
+        tabs.querySelectorAll('.bn-tab').forEach(x => x.classList.toggle('active', x.dataset.tab === initial));
+        document.querySelectorAll('.bn-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + initial));
+    }
+    reveal(document.getElementById('panel-' + state.tab));
     load();
 })();
 </script>
