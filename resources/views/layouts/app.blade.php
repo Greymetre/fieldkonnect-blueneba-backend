@@ -748,6 +748,8 @@
       }
    </style>
    </style>
+   <link href="{{ url('/').'/'.asset('assets/css/sidebar-premium.css?v=' . now()->timestamp) }}" rel="stylesheet" />
+   <link href="{{ url('/').'/'.asset('assets/css/header-premium.css?v=' . now()->timestamp) }}" rel="stylesheet" />
    <!-- Scripts -->
 </head>
 
@@ -2567,10 +2569,12 @@
    </nav>
    <div class="main-panel">
       <!-- Navbar -->
-      <nav class="navbar navbar-expand-lg navbar-transparent navbar-absolute fixed-top ">
+      <nav class="navbar navbar-expand-lg navbar-transparent navbar-absolute fixed-top bn-topbar">
          <div class="container-fluid" style="background: transparent; !important;min-height: 60px !important;">
-            <div class="new_demo">
-            <img class="rounded ml-2 iconimg" alt="Blueneba" src="{!! url('/').'/'.asset('assets/img/bnt_logo.png') !!}?" width="120">
+            <div class="new_demo bn-brand">
+            <a href="{{ url('home-dashboard') }}"><img class="rounded ml-2 iconimg" alt="Blueneba" src="{!! url('/').'/'.asset('assets/img/bnt_logo.png') !!}?" width="120"></a>
+            <span class="bn-tb-sep d-none d-lg-block"></span>
+            <div class="bn-tb-date d-none d-lg-flex"><i class="material-icons">event</i><span>{{ now()->format('D, d M Y') }}</span><b id="bnClock">{{ now()->format('h:i A') }}</b></div>
             <!-- <img class="rounded ml-2  iconimg" src="{!! url('/').'/'.asset('assets/img/silver.png') !!}" width="100"> -->
          </div>
             <!-- <img src="{!! url('/').'/'.asset('assets/img/logo.png') !!}" width="50"> -->
@@ -2610,25 +2614,39 @@
                              <a class="dropdown-item" href="#">Another One</a>
                            </div>
                            </li> -->
+                  @php
+                     $tbUser = auth()->user();
+                     $tbParts = preg_split('/\s+/', trim((string) $tbUser->name)) ?: ['U'];
+                     $tbInitials = collect($tbParts)->filter()->take(2)->map(fn ($p) => mb_strtoupper(mb_substr($p, 0, 1)))->implode('') ?: 'U';
+                     $tbRole = method_exists($tbUser, 'getRoleNames') ? $tbUser->getRoleNames()->first() : null;
+                     $tbHasImg = $tbUser->getMedia('profile_image')->count() > 0 && Storage::disk('s3')->exists($tbUser->getMedia('profile_image')[0]->getPath());
+                     $tbAvatar = $tbHasImg ? '<img src="' . e($tbUser->getMedia('profile_image')[0]->getFullUrl()) . '" alt="">' : e($tbInitials);
+                  @endphp
+                  <li class="nav-item d-none d-md-block">
+                     <a class="bn-tb-btn" href="{{ url('home-dashboard') }}" title="Dashboard"><i class="material-icons">dashboard</i></a>
+                  </li>
+                  <li class="nav-item d-none d-md-block">
+                     <button type="button" class="bn-tb-btn" id="bnFullscreen" title="Full screen"><i class="material-icons">fullscreen</i></button>
+                  </li>
                   <li class="nav-item dropdown d-flex" style="align-items: center;">
-                     <p class="m-0" style="font-weight: bold;">{{ auth()->user()->name }}</p>
-                     <a class="nav-link" href="javascript:;" id="navbarDropdownProfile" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                        @if (auth()->user()->getMedia('profile_image')->count() > 0 && Storage::disk('s3')->exists(auth()->user()->getMedia('profile_image')[0]->getPath()))
-                        <img src="{{ auth()->user()->getMedia('profile_image')[0]->getFullUrl() }}" border="0" width="40" height="40" class="rounded" />
-                        @else
-                        <i class="material-icons" style="margin: 0 !important;">person</i>
-                        @endif
-                        <p class="d-lg-none d-md-block">
-                           Account
-                        </p>
+                     <a class="nav-link bn-user" href="javascript:;" id="navbarDropdownProfile" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        <span class="bn-user-av">{!! $tbAvatar !!}</span>
+                        <span class="bn-user-txt"><b>{{ $tbUser->name }}</b>@if($tbRole)<small>{{ $tbRole }}</small>@endif</span>
+                        <i class="material-icons chev">expand_more</i>
                      </a>
-                     @auth
-                     <div class="dropdown-menu dropdown-menu-right" aria-labelledby="navbarDropdownProfile">
-                        <!-- <a class="dropdown-item" href="{{ url('change-password') }}">Change Password</a> -->
-                        <!-- <div class="dropdown-divider"></div> -->
-                        <a class="dropdown-item" href="{{ url('logout') }}">Log out</a>
+                     <div class="dropdown-menu dropdown-menu-right bn-user-menu" aria-labelledby="navbarDropdownProfile">
+                        <div class="bn-um-head">
+                           <span class="bn-user-av">{!! $tbAvatar !!}</span>
+                           <div style="min-width:0">
+                              <b>{{ $tbUser->name }}</b>
+                              @if($tbUser->email)<small>{{ $tbUser->email }}</small>@endif
+                              @if($tbRole)<span class="bn-um-role">{{ $tbRole }}</span>@endif
+                           </div>
+                        </div>
+                        <a class="dropdown-item" href="{{ url('home-dashboard') }}"><i class="material-icons">dashboard</i>Dashboard</a>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item bn-logout" href="{{ url('logout') }}"><i class="material-icons">logout</i>Log out</a>
                      </div>
-                     @endauth
                   </li>
                </ul>
             </div>
@@ -2781,6 +2799,24 @@
       gtag('js', new Date());
 
       gtag('config', 'G-8D1DXGE6Z6');
+   </script>
+   <script>
+      (function () {
+         var clock = document.getElementById('bnClock');
+         if (clock) {
+            var tickClock = function () { clock.textContent = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true }).toUpperCase(); };
+            tickClock(); setInterval(tickClock, 15000);
+         }
+         var fs = document.getElementById('bnFullscreen');
+         if (fs && document.documentElement.requestFullscreen) {
+            fs.addEventListener('click', function () {
+               if (document.fullscreenElement) { document.exitFullscreen(); } else { document.documentElement.requestFullscreen(); }
+            });
+            document.addEventListener('fullscreenchange', function () {
+               fs.querySelector('i').textContent = document.fullscreenElement ? 'fullscreen_exit' : 'fullscreen';
+            });
+         } else if (fs) { fs.parentNode.style.display = 'none'; }
+      })();
    </script>
 </body>
 @yield('script')
