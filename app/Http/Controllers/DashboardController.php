@@ -27,7 +27,11 @@ class DashboardController extends Controller
     }
     public function index(Request $request)
     {
-        abort_if(Gate::denies('dashboard_access'), Response::HTTP_FORBIDDEN, 'Forbidden,' . PHP_EOL . 'You don\'t have the right permissions. Please contact to the admin.');
+        // Landing page after login: users with dashboard access get the new dashboard,
+        // everyone else gets the plain welcome page instead of a 403.
+        if (Gate::allows('dashboard_access')) {
+            return redirect()->route('home-dashboard');
+        }
         return view('dashboard.index');
         $users_ids = getUsersReportingToAuth();
         // $users= User::where('active','=','Y')->whereIn('reportingid', $users_ids)->select('id','name')->get();
