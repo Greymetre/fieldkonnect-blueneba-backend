@@ -895,8 +895,18 @@ class CustomerController extends Controller
         ////abort_if(Gate::denies('customer_upload'), Response::HTTP_FORBIDDEN, '403 Forbidden');
         if (ob_get_contents()) ob_end_clean();
         ob_start();
-        $update = Excel::import(new CustomersImport, request()->file('import_file'));
-        return back();
+        $import = new CustomersImport;
+        Excel::import($import, request()->file('import_file'));
+
+        $warnings = [];
+        if (!empty($import->missingSalesPersons)) {
+            $warnings[] = 'Customers imported, but these sales persons were not assigned (no active user with this name): ' . implode(', ', $import->missingSalesPersons);
+        }
+        if (!empty($import->missingCities)) {
+            $warnings[] = 'Customers imported, but these cities were not found, so city/district/state were not set: ' . implode(', ', $import->missingCities);
+        }
+
+        return $warnings ? back()->withErrors($warnings) : back();
     }
     public function download(Request $request)
     {

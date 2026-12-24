@@ -40,6 +40,10 @@ class CustomersImport implements ToCollection, WithValidation, WithHeadingRow, W
 {
   use Importable, SkipsFailures;
 
+  // Names from the sheet that have no match in the database
+  public $missingSalesPersons = [];
+  public $missingCities = [];
+
   public function model(array $row)
   {
     return new Customers([
@@ -219,27 +223,36 @@ class CustomersImport implements ToCollection, WithValidation, WithHeadingRow, W
           'updated_at' => getcurentDateTime()
         ])) {
           if (!empty($row['city'])) {
-            $city = City::where('city_name', $row['city'])->first();
-            Address::updateOrCreate(
-              [
-                'customer_id' => $customer['id'],
-              ],
-              [
-                'address1' => !empty($row['address']) ? $row['address'] : null,
-                'landmark' => !empty($row['area']) ? $row['area'] : null,
-                'country_id' => 1,
-                'city_id' => $city->id,
-                'district_id' => $city->district_id,
-                'state_id' => $city->state_id,
-              ]
-            );
+            $cityName = trim($row['city']);
+            $city = City::where('city_name', $cityName)->first();
+            $addressData = [
+              'address1' => !empty($row['address']) ? $row['address'] : null,
+              'landmark' => !empty($row['area']) ? $row['area'] : null,
+              'country_id' => 1,
+            ];
+            if ($city) {
+              $addressData['city_id'] = $city->id;
+              $addressData['district_id'] = $city->district_id;
+              $addressData['state_id'] = $city->state_id;
+            } else {
+              $this->missingCities[$cityName] = $cityName;
+            }
+            Address::updateOrCreate(['customer_id' => $customer['id']], $addressData);
           }
           //employee start
           if (!empty($row['sales_person'])) {
             $employee_data = explode(",", $row['sales_person']);
 
             foreach ($employee_data as $keys => $row_employee) {
+              $row_employee = trim($row_employee);
+              if ($row_employee === '') {
+                continue;
+              }
               $user = User::where('active', 'Y')->where('name', $row_employee)->first();
+              if (!$user) {
+                $this->missingSalesPersons[$row_employee] = $row_employee;
+                continue;
+              }
               EmployeeDetail::updateOrCreate(
                 [
                   'customer_id' => $customer['id'],
