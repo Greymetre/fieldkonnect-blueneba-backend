@@ -112,7 +112,7 @@ class CustomersImport implements ToCollection, WithValidation, WithHeadingRow, W
           'first_name' => !empty($row['first_name']) ? $row['first_name'] : '',
           'last_name' => !empty($row['last_name']) ? $row['last_name'] : '',
           'contact_number' => !empty($row['contact_number2']) ? $row['contact_number2'] : null,
-          'customer_code' => !empty($row['customer_code']) ? $row['customer_code'] : null,
+          'customer_code' => !empty($row['customer_code']) ? $row['customer_code'] : '',
           'email' => !empty($row['email']) ? $row['email'] : null,
           'working_status' => !empty($row['working_status']) ? $row['working_status'] : null,
           'creation_date' => !empty($row['creation_date']) ? $row['creation_date'] : null,
@@ -125,12 +125,12 @@ class CustomersImport implements ToCollection, WithValidation, WithHeadingRow, W
 
 
         CustomerDetails::where('customer_id', '=', $row['customer_id'])->update([
-          'gstin_no' => !empty($row['gstin_no']) ? $row['gstin_no'] : null,
-          'pan_no' => !empty($row['pan_no']) ? $row['pan_no'] : null,
-          'aadhar_no' => !empty($row['aadhar_no']) ? $row['aadhar_no'] : null,
-          'otherid_no' => !empty($row['other_no']) ? $row['other_no'] : null,
-          'grade' => !empty($row['grade']) ? $row['grade'] : null,
-          'visit_status' => !empty($row['visit_status']) ? $row['visit_status'] : null,
+          'gstin_no' => !empty($row['gstin_no']) ? $row['gstin_no'] : '',
+          'pan_no' => !empty($row['pan_no']) ? $row['pan_no'] : '',
+          'aadhar_no' => !empty($row['aadhar_no']) ? $row['aadhar_no'] : '',
+          'otherid_no' => !empty($row['other_no']) ? $row['other_no'] : '',
+          'grade' => !empty($row['grade']) ? $row['grade'] : '',
+          'visit_status' => !empty($row['visit_status']) ? $row['visit_status'] : '',
 
         ]);
 
@@ -140,8 +140,8 @@ class CustomersImport implements ToCollection, WithValidation, WithHeadingRow, W
           'city_id' => !empty($row['city_id']) ? $row['city_id'] : null,
           'district_id' => !empty($row['district_id']) ? $row['district_id'] : null,
           'state_id' => !empty($row['state_id']) ? $row['state_id'] : null,
-          'address1' => !empty($row['address']) ? $row['address'] : null,
-          'landmark' => !empty($row['market_place']) ? $row['market_place'] : null,
+          'address1' => !empty($row['address']) ? $row['address'] : '',
+          'landmark' => !empty($row['market_place']) ? $row['market_place'] : '',
 
         ]);
 
@@ -205,7 +205,7 @@ class CustomersImport implements ToCollection, WithValidation, WithHeadingRow, W
           'password' => !empty($row['password']) ? Hash::make($row['password']) : '',
           'latitude' => isset($coords[0]) ? $coords[0] : '',
           'longitude' => isset($coords[1]) ? $coords[1] : '',
-          'customer_code' => !empty($row['customer_id']) ? $row['customer_id'] : null,
+          'customer_code' => !empty($row['customer_id']) ? $row['customer_id'] : '',
           'contact_number' => (string)!empty($row['contact_no_2']) ? $row['contact_no_2'] : null,
           'application_date' => !empty($row['application_date']) ? $row['application_date'] : null,
           'commissioning_date' => !empty($row['commissioning_date']) ? $row['commissioning_date'] : null,
@@ -226,8 +226,8 @@ class CustomersImport implements ToCollection, WithValidation, WithHeadingRow, W
             $cityName = trim($row['city']);
             $city = City::where('city_name', $cityName)->first();
             $addressData = [
-              'address1' => !empty($row['address']) ? $row['address'] : null,
-              'landmark' => !empty($row['area']) ? $row['area'] : null,
+              'address1' => !empty($row['address']) ? $row['address'] : '',
+              'landmark' => !empty($row['area']) ? $row['area'] : '',
               'country_id' => 1,
             ];
             if ($city) {
@@ -291,16 +291,16 @@ class CustomersImport implements ToCollection, WithValidation, WithHeadingRow, W
           // if ($customerdetails->isNotEmpty()) {
           CustomerDetails::updateOrCreate(['customer_id' => $customer['id'],], [
             'active' => 'Y',
-            'gstin_no' => !empty($row['ca_no']) ? $row['ca_no'] : null,
-            'visit_status' => !empty($row['type_of_project']) ? $row['type_of_project'] : null,
-            'pan_no' => !empty($row['application_no']) ? $row['application_no'] : null,
-            'aadhar_no' => !empty($row['meter_no']) ? $row['meter_no'] : null,
+            'gstin_no' => !empty($row['ca_no']) ? $row['ca_no'] : '',
+            'visit_status' => !empty($row['type_of_project']) ? $row['type_of_project'] : '',
+            'pan_no' => !empty($row['application_no']) ? $row['application_no'] : '',
+            'aadhar_no' => !empty($row['meter_no']) ? $row['meter_no'] : '',
             'account_holder' => !empty($row['invoice_no']) ? $row['invoice_no'] : null,
-            'grade' => !empty($row['monopoly']) ? $row['monopoly'] : null,
+            'grade' => !empty($row['monopoly']) ? $row['monopoly'] : '',
             'account_number' => !empty($row['modules']) ? $row['modules'] : null,
             'bank_name' => !empty($row['each_module_capacity']) ? $row['each_module_capacity'] : null,
             'ifsc_code' => !empty($row['no_of_panels']) ? $row['no_of_panels'] : null,
-            'otherid_no' => !empty($row['pv_model_no']) ? $row['pv_model_no'] : null,
+            'otherid_no' => !empty($row['pv_model_no']) ? $row['pv_model_no'] : '',
             'created_at' => getcurentDateTime(),
             'updated_at' => getcurentDateTime()
           ]);
